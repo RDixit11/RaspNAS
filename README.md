@@ -42,6 +42,7 @@ cd FRONTEND
 npm install
 npm run dev        # http://localhost:5173 
 npm run build      # build produkcyjny do FRONTEND/dist
+npm test           # testy frontendu
 ```
 
 ## Struktura
