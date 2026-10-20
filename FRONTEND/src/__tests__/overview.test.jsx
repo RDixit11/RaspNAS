@@ -1,10 +1,10 @@
 import { useLocation } from 'react-router-dom'
+import { within } from '@testing-library/react'
 import { ClusterContext } from '@/context/clusterContext'
 import { useAuth } from '@/hooks/useAuth'
 import Overview from '@/pages/Overview'
 import { listShares } from '@/services/shares'
 import { fireEvent, render, screen, waitFor } from 'test-utils'
-import { getByTestId } from '@testing-library/dom'
 
 jest.mock('@/hooks/useAuth', () => ({
   useAuth: jest.fn(),
@@ -34,7 +34,7 @@ const cluster = {
       pool: { usedBytes: 1048576, capacityBytes: 4194304, onlineCapacityBytes: 0 },
       shares: { accessible: 5, total: 5 },
       alerts: [
-        { level: 'warning', kind: 'node', message: 'Alert węzła testowego' },
+        { level: 'warning', kind: 'node', nodeId: 'node-1', message: 'Alert węzła testowego' },
         { level: 'error', kind: 'disk', message: 'Alert dysku testowego' }
     ],
       recentEvents: [{ level: 'info', kind: 'node', message: 'Zdarzenie testowe' }],
@@ -177,5 +177,26 @@ describe('Overview', () => {
     expect(screen.getByTestId('alerts-component')).toHaveTextContent('2')
     expect(screen.getByTestId('error-info')).toHaveTextContent('1')
     expect(screen.getByTestId('warning-info')).toHaveTextContent('1')
+  })
+
+
+  it('opens the node details from an alert', async () => {
+    render(
+      <>
+        <ClusterContext.Provider value={{ data: cluster, error: null, loading: false, reload: jest.fn() }}>
+          <Overview />
+        </ClusterContext.Provider>
+        <CurrentRoute />
+      </>,
+    )
+
+    const detailsLink = within(screen.getByTestId('alert-0')).getByRole('link', { name: 'Szczegóły' })
+    expect(detailsLink).toHaveAttribute('href', '/wezly/node-1')
+
+    fireEvent.click(detailsLink)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('current-route')).toHaveTextContent('/wezly/node-1')
+    })
   })
 })
