@@ -63,7 +63,7 @@ export default function Overview() {
           <div className="flex flex-wrap gap-1.5" aria-label="Stan węzłów">
             {nodes.items.map((node) => (
               <span key={node.id} title={`${node.name}: ${node.online ? 'działa' : 'nie odpowiada'}`}>
-                <StatusDot tone={node.online ? 'ok' : 'off'} />
+                <StatusDot data-testid={`node-${node.id}`} tone={node.online ? 'ok' : 'off'} />
               </span>
             ))}
           </div>

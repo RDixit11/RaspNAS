@@ -21,8 +21,16 @@ function CurrentRoute() {
 const cluster = {
       name: 'Test NAS',
       coordinator: { name: 'Coordinator', ip: '192.168.1.1' },
-      nodes: { online: 2, total: 3, items: [] },
-      pool: { usedBytes: 0, capacityBytes: 0, onlineCapacityBytes: 0 },
+      nodes: {
+        online: 2,
+        total: 3,
+        items: [
+          { id: 0, name: 'Node 1', online: true },
+          { id: 1, name: 'Node 2', online: true },
+          { id: 2, name: 'Node 3', online: false },
+        ],
+      },
+      pool: { usedBytes: 1048576, capacityBytes: 4194304, onlineCapacityBytes: 0 },
       shares: { accessible: 0, total: 0 },
       alerts: [
         { level: 'warning', kind: 'node', message: 'Alert węzła testowego' },
@@ -109,6 +117,43 @@ describe('Overview', () => {
     const nodesComponent = screen.getByTestId('status-component')
     expect(nodesComponent).toHaveTextContent('2 / 3')
     expect(nodesComponent).toHaveTextContent(': 1')
+    expect(screen.getByTestId('node-0')).toBeInTheDocument()
+    expect(screen.getByTestId('node-1')).toBeInTheDocument()
+    expect(screen.getByTestId('node-2')).toBeInTheDocument()
+    expect(screen.getByTestId('node-0')).toHaveClass('bg-emerald-500')
+    expect(screen.getByTestId('node-1')).toHaveClass('bg-emerald-500')
+    expect(screen.getByTestId('node-2')).toHaveClass('bg-neutral-400 dark:bg-neutral-500')
   })
 
+  it('shows the storage usage correctly', async () => {
+    render(
+      <ClusterContext.Provider value={{ data: cluster, error: null, loading: false, reload: jest.fn() }}>
+        <Overview />
+      </ClusterContext.Provider>,
+    )
+
+    const storageComponent = screen.getByTestId('storage-component')
+    expect(storageComponent).toHaveTextContent('1 MB')
+    expect(storageComponent).toHaveTextContent('4 MB')
+    
+  })
+
+  it('changes route when shares component is clicked', async () => {
+    render(
+      <>
+        <ClusterContext.Provider value={{ data: cluster, error: null, loading: false, reload: jest.fn() }}>
+          <Overview />
+        </ClusterContext.Provider>
+        <CurrentRoute />
+      </>,
+    )
+    const sharesComponent = screen.getByTestId('shares-component')
+    expect(sharesComponent).toBeInTheDocument()
+
+    fireEvent.click(sharesComponent)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('current-route')).toHaveTextContent('/pliki')
+    })
+  })
 })
