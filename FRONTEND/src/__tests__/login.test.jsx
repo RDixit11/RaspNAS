@@ -23,7 +23,7 @@ describe('Login', () => {
     expect(screen.getByRole('button', { name: 'Zaloguj' })).toBeInTheDocument()
   })
 
-  it('submits the entered username and password', async () => {
+  it('submits the correct username and password', async () => {
     render(<Login />)
 
     fireEvent.change(screen.getByLabelText('Nazwa użytkownika'), { target: { value: 'admin' } })

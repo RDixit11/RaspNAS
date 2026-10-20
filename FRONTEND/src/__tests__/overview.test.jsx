@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth'
 import Overview from '@/pages/Overview'
 import { listShares } from '@/services/shares'
 import { fireEvent, render, screen, waitFor } from 'test-utils'
+import { getByTestId } from '@testing-library/dom'
 
 jest.mock('@/hooks/useAuth', () => ({
   useAuth: jest.fn(),
@@ -31,7 +32,7 @@ const cluster = {
         ],
       },
       pool: { usedBytes: 1048576, capacityBytes: 4194304, onlineCapacityBytes: 0 },
-      shares: { accessible: 0, total: 0 },
+      shares: { accessible: 5, total: 5 },
       alerts: [
         { level: 'warning', kind: 'node', message: 'Alert węzła testowego' },
         { level: 'error', kind: 'disk', message: 'Alert dysku testowego' }
@@ -155,5 +156,26 @@ describe('Overview', () => {
     await waitFor(() => {
       expect(screen.getByTestId('current-route')).toHaveTextContent('/pliki')
     })
+  })
+
+  it('shows correct number of shares', async () => {
+    render(
+      <ClusterContext.Provider value={{ data: cluster, error: null, loading: false, reload: jest.fn() }}>
+          <Overview />
+      </ClusterContext.Provider>
+    )
+    expect(screen.getByTestId('shares-component')).toHaveTextContent('5')
+  })
+
+  it('shows correct number of alerts and alert types', async () => {
+    render(
+      <ClusterContext.Provider value={{ data: cluster, error: null, loading: false, reload: jest.fn() }}>
+          <Overview />
+      </ClusterContext.Provider>
+    )
+
+    expect(screen.getByTestId('alerts-component')).toHaveTextContent('2')
+    expect(screen.getByTestId('error-info')).toHaveTextContent('1')
+    expect(screen.getByTestId('warning-info')).toHaveTextContent('1')
   })
 })

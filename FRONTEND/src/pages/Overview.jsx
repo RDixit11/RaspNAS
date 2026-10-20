@@ -84,11 +84,11 @@ export default function Overview() {
 
         <StatCard data-testid="alerts-component" icon={TriangleAlert} label="Alerty" value={alerts.length}>
           <div className="flex flex-wrap gap-1.5">
-            {counts.error > 0 && <StatusBadge tone="error">{plural(counts.error, ['błąd', 'błędy', 'błędów'])}</StatusBadge>}
+            {counts.error > 0 && <StatusBadge data-testid='error-info' tone="error">{plural(counts.error, ['błąd', 'błędy', 'błędów'])}</StatusBadge>}
             {counts.warning > 0 && (
-              <StatusBadge tone="warning">{plural(counts.warning, ['ostrzeżenie', 'ostrzeżenia', 'ostrzeżeń'])}</StatusBadge>
+              <StatusBadge data-testid='warning-info' tone="warning">{plural(counts.warning, ['ostrzeżenie', 'ostrzeżenia', 'ostrzeżeń'])}</StatusBadge>
             )}
-            {counts.info > 0 && <StatusBadge tone="info">{plural(counts.info, ['informacja', 'informacje', 'informacji'])}</StatusBadge>}
+            {counts.info > 0 && <StatusBadge data-testid='info' tone="info">{plural(counts.info, ['informacja', 'informacje', 'informacji'])}</StatusBadge>}
             {alerts.length === 0 && <p>Wszystko w porządku</p>}
           </div>
         </StatCard>
