@@ -50,18 +50,18 @@ function PasswordCard() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor={`${id}-current`}>Obecne hasło</Label>
-            <PasswordInput id={`${id}-current`} autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
+            <PasswordInput data-testid="current-password" id={`${id}-current`} autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
           </div>
           <div className="space-y-2">
             <Label htmlFor={`${id}-next`}>Nowe hasło</Label>
-            <PasswordInput id={`${id}-next`} autoComplete="new-password" minLength={6} value={next} onChange={(e) => setNext(e.target.value)} required />
+            <PasswordInput data-testid="new-password" id={`${id}-next`} autoComplete="new-password" minLength={6} value={next} onChange={(e) => setNext(e.target.value)} required />
           </div>
           <div className="space-y-2">
             <Label htmlFor={`${id}-repeat`}>Powtórz nowe hasło</Label>
-            <PasswordInput id={`${id}-repeat`} autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} required />
+            <PasswordInput data-testid="repeat-password" id={`${id}-repeat`} autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} required />
           </div>
           <FormError>{error}</FormError>
-          {done && <p className="text-sm text-emerald-700 dark:text-emerald-400">Hasło zostało zmienione.</p>}
+          {done && <p data-testid="password-changed-message" className="text-sm text-emerald-700 dark:text-emerald-400">Hasło zostało zmienione.</p>}
         </CardContent>
         <CardFooter>
           <Button type="submit" disabled={saving}>
@@ -79,7 +79,7 @@ function FilesCard() {
   const [confirmMove, setConfirm] = useState(shouldConfirmMove)
 
   return (
-    <Card>
+    <Card data-testid="files-card">
       <CardHeader>
         <CardTitle>Menedżer plików</CardTitle>
         <CardDescription>Ustawienie zapisane w tej przeglądarce.</CardDescription>
@@ -105,7 +105,7 @@ function FilesCard() {
 
 function TwoFactorCard() {
   return (
-    <Card>
+    <Card data-testid="two-factor-card">
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
           Weryfikacja dwuetapowa <StatusBadge tone="off">Wkrótce</StatusBadge>
@@ -119,7 +119,7 @@ export default function Account() {
   const { user } = useAuth()
   return (
     <>
-      <PageHeader title="Konto i bezpieczeństwo" description={`${user.username} · ${ROLE[user.role]}`} />
+      <PageHeader data-testid="account-header" title="Konto i bezpieczeństwo" description={`${user.username} · ${ROLE[user.role]}`} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <PasswordCard />
         <div className="grid grid-cols-1 content-start gap-6">

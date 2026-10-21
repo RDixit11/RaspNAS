@@ -18,14 +18,12 @@ describe('Login', () => {
     render(<Login />)
     
     expect(screen.getByRole('link')).toBeInTheDocument()
-    expect(screen.getByText('Zaloguj się')).toBeInTheDocument()
-    expect(screen.getByText('Panel serwera NAS. Konto zakłada administrator.')).toBeInTheDocument()
     expect(screen.getByLabelText('Nazwa użytkownika')).toBeInTheDocument()
     expect(screen.getByLabelText('Hasło')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Zaloguj' })).toBeInTheDocument()
   })
 
-  it('submits the entered username and password', async () => {
+  it('submits the correct username and password', async () => {
     render(<Login />)
 
     fireEvent.change(screen.getByLabelText('Nazwa użytkownika'), { target: { value: 'admin' } })

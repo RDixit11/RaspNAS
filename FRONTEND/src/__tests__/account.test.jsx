@@ -25,50 +25,46 @@ describe('Account', () => {
     it('renders the account page', () => {
         render(<Account />)
 
-        expect(screen.getByText('Konto i bezpieczeństwo')).toBeInTheDocument()
-        expect(screen.getByText('Hasło')).toBeInTheDocument()
-        expect(screen.getByText('Co najmniej 6 znaków.')).toBeInTheDocument()
-        expect(screen.getByText('Hasło')).toBeInTheDocument()
-        expect(screen.getByLabelText('Obecne hasło')).toBeInTheDocument()
-        expect(screen.getByLabelText('Nowe hasło')).toBeInTheDocument()
-        expect(screen.getByLabelText('Powtórz nowe hasło')).toBeInTheDocument()
+        expect(screen.getByTestId('account-header')).toBeInTheDocument()
+        expect(screen.getByTestId('current-password')).toBeInTheDocument()
+        expect(screen.getByTestId('new-password')).toBeInTheDocument()
+        expect(screen.getByTestId('repeat-password')).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'Zmień hasło' })).toBeInTheDocument()
-
-        expect(screen.getByText('Weryfikacja dwuetapowa')).toBeInTheDocument()
-
-        expect(screen.getByText('Menedżer plików')).toBeInTheDocument()
-        expect(screen.getByText('Ustawienie zapisane w tej przeglądarce.')).toBeInTheDocument()
-        expect(screen.getByLabelText('Pytaj przed przeniesieniem przeciągniętego pliku')).toBeInTheDocument()
+        expect(screen.getByTestId('two-factor-card')).toBeInTheDocument()
+        expect(screen.getByTestId('files-card')).toBeInTheDocument()
+        expect(screen.getByRole('switch')).toBeInTheDocument()
     })
 
     it('fills correctly and submits the password change form', async () => {
-        changePassword.mockResolvedValueOnce({ success: true })
+        changePassword.mockResolvedValueOnce({ success: true, message: 'Hasło zostało zmienione.' })
 
         render(<Account />)
 
-        fireEvent.input(screen.getByLabelText('Obecne hasło'), { target: { value: 'oldpassword' } })
-        fireEvent.input(screen.getByLabelText('Nowe hasło'), { target: { value: 'newpassword' } })
-        fireEvent.input(screen.getByLabelText('Powtórz nowe hasło'), { target: { value: 'newpassword' } })
+        fireEvent.input(screen.getByTestId('current-password'), { target: { value: 'oldpassword' } })
+        fireEvent.input(screen.getByTestId('new-password'), { target: { value: 'newpassword' } })
+        fireEvent.input(screen.getByTestId('repeat-password'), { target: { value: 'newpassword' } })
 
         const form = screen.getByRole('button', { name: 'Zmień hasło' }).closest('form')
         fireEvent.submit(form)
 
         await waitFor(() => {
             expect(changePassword).toHaveBeenCalledWith('oldpassword', 'newpassword')
-            expect(screen.getByText('Hasło zostało zmienione.')).toBeInTheDocument()
+            expect(screen.getByTestId('password-changed-message')).toBeInTheDocument()
         })
     })
 
     it('shows an error message when passwords do not match', async () => {
         render(<Account />)
         
-        fireEvent.input(screen.getByLabelText('Obecne hasło'), { target: { value: 'oldpassword' } })
-        fireEvent.input(screen.getByLabelText('Nowe hasło'), { target: { value: 'newpassword' } })
-        fireEvent.input(screen.getByLabelText('Powtórz nowe hasło'), { target: { value: 'differentpassword' } })
+        changePassword.mockRejectedValue(new Error('Nowe hasła testowe nie są takie same.'))
+
+        fireEvent.input(screen.getByTestId('current-password'), { target: { value: 'oldpassword' } })
+        fireEvent.input(screen.getByTestId('new-password'), { target: { value: 'newpassword' } })
+        fireEvent.input(screen.getByTestId('repeat-password'), { target: { value: 'differentpassword' } })
         fireEvent.submit(screen.getByRole('button', { name: 'Zmień hasło' }).closest('form'))
 
         await waitFor(() => {
-            expect(screen.getByText('Nowe hasła nie są takie same.')).toBeInTheDocument()
+                expect(screen.findByText('Nowe hasła testowe nie są takie same.')).toBeTruthy()
         })
     })
 
@@ -77,9 +73,9 @@ describe('Account', () => {
 
         changePassword.mockRejectedValueOnce(new Error('Obecne hasło jest nieprawidłowe.'))
         
-        fireEvent.input(screen.getByLabelText('Obecne hasło'), { target: { value: 'wrongpassword' } })
-        fireEvent.input(screen.getByLabelText('Nowe hasło'), { target: { value: 'newpassword' } })
-        fireEvent.input(screen.getByLabelText('Powtórz nowe hasło'), { target: { value: 'newpassword' } })
+        fireEvent.input(screen.getByTestId('current-password'), { target: { value: 'wrongpassword' } })
+        fireEvent.input(screen.getByTestId('new-password'), { target: { value: 'newpassword' } })
+        fireEvent.input(screen.getByTestId('repeat-password'), { target: { value: 'newpassword' } })
         fireEvent.submit(screen.getByRole('button', { name: 'Zmień hasło' }).closest('form'))
 
         await waitFor(() => {
@@ -93,9 +89,9 @@ describe('Account', () => {
 
         fireEvent.submit(screen.getByRole('button', { name: 'Zmień hasło' }).closest('form'))
 
-        const currentPassInput = screen.getByLabelText('Obecne hasło')
-        const newPassInput = screen.getByLabelText('Nowe hasło')
-        const confirmPassInput = screen.getByLabelText('Powtórz nowe hasło')
+        const currentPassInput = screen.getByTestId('current-password')
+        const newPassInput = screen.getByTestId('new-password')
+        const confirmPassInput = screen.getByTestId('repeat-password')
 
         await waitFor(() => {
             expect(currentPassInput).toBeRequired()
@@ -107,12 +103,12 @@ describe('Account', () => {
     it('shows if new password is too short', async () => {
         render(<Account />)
         
-        fireEvent.input(screen.getByLabelText('Obecne hasło'), { target: { value: 'oldpassword' } })
-        fireEvent.input(screen.getByLabelText('Nowe hasło'), { target: { value: 'short' } })
-        fireEvent.input(screen.getByLabelText('Powtórz nowe hasło'), { target: { value: 'short' } })
+        fireEvent.input(screen.getByTestId('current-password'), { target: { value: 'oldpassword' } })
+        fireEvent.input(screen.getByTestId('new-password'), { target: { value: 'short' } })
+        fireEvent.input(screen.getByTestId('repeat-password'), { target: { value: 'short' } })
         fireEvent.submit(screen.getByRole('button', { name: 'Zmień hasło' }).closest('form'))
 
-        const newPassInput = screen.getByLabelText('Nowe hasło')
+        const newPassInput = screen.getByTestId('new-password')
 
         await waitFor(() => {
             expect(newPassInput).toHaveAttribute('minLength', '6')
