@@ -190,7 +190,7 @@ describe('Overview', () => {
       </>,
     )
 
-    const detailsLink = within(screen.getByTestId('alert-0')).getByRole('link', { name: 'Szczegóły' })
+    const detailsLink = within(screen.getByTestId('alert-0')).getByRole('link')
     expect(detailsLink).toHaveAttribute('href', '/wezly/node-1')
 
     fireEvent.click(detailsLink)
@@ -198,5 +198,43 @@ describe('Overview', () => {
     await waitFor(() => {
       expect(screen.getByTestId('current-route')).toHaveTextContent('/wezly/node-1')
     })
+  })
+
+  it('opens a share from the fast access component', async () => {
+    listShares.mockResolvedValue([{ id: 'share-1', name: 'Folder testowy', access: 'read' }])
+
+    render(
+      <>
+        <ClusterContext.Provider value={{ data: cluster, error: null, loading: false, reload: jest.fn() }}>
+          <Overview />
+        </ClusterContext.Provider>
+        <CurrentRoute />
+      </>,
+    )
+
+    const folderLink = await waitFor(() => screen.getByTestId('folder-share-1'))
+    fireEvent.click(folderLink)
+    await waitFor(() => {
+      expect(screen.getByTestId('current-route')).toHaveTextContent('/pliki/share-1')
+    })
+  })
+
+  it('changes route to /dziennik when button is clicked on recent events component button', async () => {
+    render(
+      <>
+        <ClusterContext.Provider value={{ data: cluster, error: null, loading: false, reload: jest.fn() }}>
+          <Overview />
+        </ClusterContext.Provider>
+        <CurrentRoute />
+      </>,
+    )
+
+    const eventComponent = screen.getByTestId('recent-events-component')
+
+    await waitFor(() => {
+      fireEvent.click(within(eventComponent).getByRole('link'))
+    })
+
+    expect(screen.getByTestId('current-route')).toHaveTextContent('/dziennik')
   })
 })

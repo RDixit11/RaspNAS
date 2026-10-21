@@ -133,7 +133,7 @@ export default function Overview() {
             <ul className="-my-2 divide-y">
               {shares.data?.slice(0, 6).map((share) => (
                 <li key={share.id}>
-                  <Link to={`/pliki/${share.id}`} className="flex items-center gap-3 py-2.5 hover:text-primary pointer-coarse:py-3">
+                  <Link data-testid = {`folder-${share.id}`} to={`/pliki/${share.id}`} className="flex items-center gap-3 py-2.5 hover:text-primary pointer-coarse:py-3">
                     <FolderOpen className="size-4 shrink-0 text-primary" />
                     <span className="min-w-0 flex-1 truncate font-medium">{share.name}</span>
                     <span className="shrink-0 text-xs text-muted-foreground">{ACCESS[share.access]}</span>
