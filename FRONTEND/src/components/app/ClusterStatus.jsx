@@ -1,13 +1,20 @@
 import { Link } from 'react-router-dom'
 import { StatusDot } from '@/components/StatusBadge'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/hooks/useAuth'
 import { useCluster } from '@/hooks/useCluster'
 
-// Skrót stanu klastra w nagłówku — zawsze widać, czy wszystkie serwery działają
 export default function ClusterStatus() {
   const { isAdmin } = useAuth()
-  const { data: cluster } = useCluster()
-  if (!cluster) return null
+  const { data: cluster, loading } = useCluster()
+  if (!cluster) {
+    return loading ? (
+      <div className="flex items-center gap-2 px-2 py-1">
+        <Skeleton className="size-2.5 shrink-0 rounded-full" />
+        <Skeleton className="h-4 w-48 max-w-full" />
+      </div>
+    ) : null
+  }
 
   const { online, total } = cluster.nodes
   const errors = cluster.alerts.filter((alert) => alert.level === 'error').length

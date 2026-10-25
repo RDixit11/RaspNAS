@@ -1,16 +1,20 @@
 import { ArrowRight, CircleAlert, FolderOpen, HardDrive, Info, Server, TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import ErrorAlert from '@/components/ErrorAlert'
+import Loading from '@/components/Loading'
 import StatusBadge, { StatusDot } from '@/components/StatusBadge'
 import UsageBar from '@/components/UsageBar'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/hooks/useAuth'
 import { useCluster } from '@/hooks/useCluster'
 import { useResource } from '@/hooks/useResource'
 import { formatBytes, formatRelative } from '@/lib/format'
 import { ACCESS, LOG_CATEGORY } from '@/lib/labels'
 import { plural } from '@/lib/plural'
+import { cn } from '@/lib/utils'
 import { listShares } from '@/services/shares'
 
 const ALERT_ICON = { error: CircleAlert, warning: TriangleAlert, info: Info }
@@ -42,22 +46,13 @@ function StatCard({ icon: Icon, label, value, children, to }) {
   )
 }
 
-export default function Overview() {
-  const { user, isAdmin } = useAuth()
-  const { data: cluster } = useCluster()
-  const shares = useResource(listShares)
-
+function Summary({ cluster, isAdmin }) {
   const { nodes, pool, alerts } = cluster
   const offlineCapacity = pool.capacityBytes - pool.onlineCapacityBytes
   const counts = alerts.reduce((acc, alert) => ({ ...acc, [alert.level]: (acc[alert.level] ?? 0) + 1 }), {})
 
   return (
     <>
-      <h1 className="text-2xl font-bold tracking-tight wrap-anywhere sm:text-3xl">Cześć, {user.username}!</h1>
-      <p className="mt-1 text-muted-foreground">
-        {cluster.name} · koordynator {cluster.coordinator.name} ({cluster.coordinator.ip})
-      </p>
-
       <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard icon={Server} label="Węzły" value={`${nodes.online} / ${nodes.total}`} to={isAdmin ? '/wezly' : undefined}>
           <div className="flex flex-wrap gap-1.5" aria-label="Stan węzłów">
@@ -119,6 +114,24 @@ export default function Overview() {
           })}
         </section>
       )}
+    </>
+  )
+}
+
+export default function Overview() {
+  const { user, isAdmin } = useAuth()
+  const { data: cluster, error } = useCluster()
+  const shares = useResource(listShares)
+
+  return (
+    <>
+      <h1 className="text-2xl font-bold tracking-tight wrap-anywhere sm:text-3xl">Cześć, {user.username}!</h1>
+      <p className="mt-1 text-muted-foreground">
+        {cluster.name} · koordynator {cluster.coordinator.name} ({cluster.coordinator.ip})
+      </p>
+      <ErrorAlert error={error} className="mt-6" />
+
+      <Summary cluster={cluster} isAdmin={isAdmin} />
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
@@ -127,6 +140,25 @@ export default function Overview() {
             <CardDescription>Udziały, do których masz dostęp</CardDescription>
           </CardHeader>
           <CardContent>
+            {shares.loading && (
+              <Loading className="-my-2 divide-y">
+                {['w-32', 'w-44', 'w-24'].map((width) => (
+                  <div key={width} className="flex items-center gap-3 py-2.5 pointer-coarse:py-3">
+                    <Skeleton className="size-4 shrink-0" />
+                    <Skeleton className={cn('h-4', width)} />
+                    <Skeleton className="ml-auto h-3 w-20" />
+                  </div>
+                ))}
+              </Loading>
+            )}
+            {shares.error && !shares.data && (
+              <div className="space-y-3">
+                <ErrorAlert error={shares.error} title="Nie udało się wczytać udziałów" />
+                <Button variant="outline" size="sm" onClick={shares.reload}>
+                  Spróbuj ponownie
+                </Button>
+              </div>
+            )}
             {shares.data?.length === 0 && (
               <p className="text-sm text-muted-foreground">Nie masz jeszcze dostępu do żadnego udziału — poproś administratora.</p>
             )}

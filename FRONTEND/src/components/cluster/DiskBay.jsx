@@ -4,6 +4,7 @@ import StatusBadge from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
+import { Skeleton } from '@/components/ui/skeleton'
 import { formatBytes } from '@/lib/format'
 import { DISK_STATE } from '@/lib/labels'
 import { cn } from '@/lib/utils'
@@ -84,6 +85,23 @@ export default function DiskBay({ disk, canFormat, onFormat, onInsert, onEject }
             <FlaskConical /> Wyjmij dysk (symulacja)
           </Button>
         )}
+      </CardContent>
+    </Card>
+  )
+}
+
+export function DiskBaySkeleton() {
+  return (
+    <Card>
+      <CardHeader>
+        <Skeleton className="h-5 w-28" />
+        <Skeleton className="h-4 w-44 max-w-full" />
+        <CardAction>
+          <Skeleton className="h-5 w-20 rounded-full" />
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <Skeleton className="h-4 w-3/4" />
       </CardContent>
     </Card>
   )

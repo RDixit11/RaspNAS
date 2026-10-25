@@ -3,19 +3,38 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import ErrorAlert from '@/components/ErrorAlert'
+import Loading from '@/components/Loading'
 import PageHeader from '@/components/PageHeader'
 import PermissionsDialog from '@/components/shares/PermissionsDialog'
 import ShareFormDialog from '@/components/shares/ShareFormDialog'
-import SharePaths from '@/components/SharePaths'
+import SharePaths, { SharePathsSkeleton } from '@/components/SharePaths'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Spinner } from '@/components/ui/spinner'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useCluster } from '@/hooks/useCluster'
 import { useResource } from '@/hooks/useResource'
 import { formatBytes } from '@/lib/format'
 import { plural } from '@/lib/plural'
 import { createShare, deleteShare, listShares, updateShare } from '@/services/shares'
+
+function ShareCardSkeleton() {
+  return (
+    <Card>
+      <CardHeader>
+        <Skeleton className="h-5 w-40" />
+        <Skeleton className="h-4 w-64 max-w-full" />
+      </CardHeader>
+      <CardContent>
+        <SharePathsSkeleton />
+      </CardContent>
+      <CardFooter className="gap-2">
+        <Skeleton className="h-7 w-28 bg-foreground/10 pointer-coarse:h-9" />
+        <Skeleton className="h-7 w-20 bg-foreground/10 pointer-coarse:h-9" />
+      </CardFooter>
+    </Card>
+  )
+}
 
 export default function Shares() {
   const cluster = useCluster()
@@ -51,7 +70,13 @@ export default function Shares() {
       </PageHeader>
 
       <ErrorAlert error={error ?? shares.error} onClose={error ? () => setError(null) : undefined} className="mb-6" />
-      {shares.loading && <Spinner className="mx-auto my-16 size-6 text-muted-foreground" />}
+      {shares.loading && (
+        <Loading className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {Array.from({ length: 4 }, (_, index) => (
+            <ShareCardSkeleton key={index} />
+          ))}
+        </Loading>
+      )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {shares.data?.map((share) => {

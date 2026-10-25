@@ -1,12 +1,13 @@
 import { CircleAlert, Info, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import ErrorAlert from '@/components/ErrorAlert'
+import Loading from '@/components/Loading'
 import PageHeader from '@/components/PageHeader'
 import Pagination from '@/components/Pagination'
 import SearchInput from '@/components/SearchInput'
 import { Card, CardContent } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Spinner } from '@/components/ui/spinner'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useResource } from '@/hooks/useResource'
 import { formatDate } from '@/lib/format'
 import { LOG_CATEGORY, LOG_LEVEL } from '@/lib/labels'
@@ -15,6 +16,7 @@ import { listLogs } from '@/services/logs'
 
 const PAGE_SIZE = 25
 const ALL = 'all'
+const SKELETON_MESSAGES = ['w-3/4', 'w-1/2', 'w-2/3', 'w-5/6', 'w-3/5', 'w-2/5', 'w-4/5', 'w-1/3']
 const LEVEL_ICON = {
   info: { icon: Info, className: 'text-sky-500' },
   warning: { icon: TriangleAlert, className: 'text-amber-500' },
@@ -78,12 +80,24 @@ export default function Logs() {
       <ErrorAlert error={logs.error} className="mb-4" />
       <Card>
         <CardContent>
-          {logs.loading && <Spinner className="mx-auto my-10 size-6 text-muted-foreground" />}
-          {logs.data?.items.length === 0 && (
+          {logs.loading && (
+            <Loading className="-mt-3 divide-y">
+              {SKELETON_MESSAGES.map((width) => (
+                <div key={width} className="flex gap-3 py-3">
+                  <Skeleton className="mt-0.5 size-4 shrink-0 rounded-full" />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Skeleton className={cn('h-4', width)} />
+                    <Skeleton className="h-3 w-48 max-w-full" />
+                  </div>
+                </div>
+              ))}
+            </Loading>
+          )}
+          {!logs.loading && logs.data?.items.length === 0 && (
             <p className="py-10 text-center text-sm text-muted-foreground">Brak zdarzeń pasujących do filtrów.</p>
           )}
           <ol className="-mt-3 divide-y">
-            {logs.data?.items.map((event) => {
+            {!logs.loading && logs.data?.items.map((event) => {
               const { icon: Icon, className } = LEVEL_ICON[event.level]
               return (
                 <li key={event.id} className={cn('flex gap-3 py-3', event.level === 'error' && 'bg-red-500/5')}>

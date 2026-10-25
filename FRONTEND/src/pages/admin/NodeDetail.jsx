@@ -1,20 +1,22 @@
 import { ArrowLeft, Power, PowerOff, ServerOff, Unplug } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import DiskBay from '@/components/cluster/DiskBay'
-import NodeMetrics from '@/components/cluster/NodeMetrics'
+import DiskBay, { DiskBaySkeleton } from '@/components/cluster/DiskBay'
+import NodeMetrics, { NodeMetricsSkeleton } from '@/components/cluster/NodeMetrics'
 import NodeStatusBadge from '@/components/cluster/NodeStatusBadge'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import ErrorAlert from '@/components/ErrorAlert'
+import Loading from '@/components/Loading'
 import RenameDialog from '@/components/RenameDialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { Spinner } from '@/components/ui/spinner'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useCluster } from '@/hooks/useCluster'
 import { useResource } from '@/hooks/useResource'
 import { formatBytes, formatDate } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { ejectDisk, formatDisk, getNode, insertDisk, removeNode, renameNode, setNodeOnline } from '@/services/cluster'
 
 function BackLink() {
@@ -33,6 +35,45 @@ function Info({ label, children }) {
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="min-w-0 truncate text-right font-medium">{children}</dd>
     </div>
+  )
+}
+
+function NodeDetailSkeleton() {
+  return (
+    <Loading>
+      <div className="flex items-center gap-2">
+        <Skeleton className="h-8 w-48 max-w-full" />
+        <Skeleton className="h-5 w-16 shrink-0 rounded-full" />
+      </div>
+      <Skeleton className="mt-2 h-4 w-56 max-w-full" />
+
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="self-start">
+          <CardHeader>
+            <CardTitle>Stan</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <NodeMetricsSkeleton />
+            <div className="divide-y border-t">
+              {['w-28', 'w-20', 'w-24'].map((width) => (
+                <div key={width} className="flex justify-between gap-4 py-2.5">
+                  <Skeleton className={cn('h-4', width)} />
+                  <Skeleton className="h-4 w-16" />
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="min-w-0 space-y-3 lg:col-span-2">
+          <Skeleton className="h-6 w-56 max-w-full" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <DiskBaySkeleton />
+            <DiskBaySkeleton />
+          </div>
+        </div>
+      </div>
+    </Loading>
   )
 }
 
@@ -57,7 +98,14 @@ export default function NodeDetail() {
     }
   }
 
-  if (node.loading) return <Spinner className="mx-auto my-16 size-6 text-muted-foreground" />
+  if (node.loading) {
+    return (
+      <>
+        <BackLink />
+        <NodeDetailSkeleton />
+      </>
+    )
+  }
   if (!node.data) {
     return (
       <>

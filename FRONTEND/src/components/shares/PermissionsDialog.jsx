@@ -1,20 +1,22 @@
 import { ShieldCheck, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import FormError from '@/components/FormError'
+import Loading from '@/components/Loading'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Spinner } from '@/components/ui/spinner'
+import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
 import { listUsers } from '@/services/users'
 
 const NONE = 'none'
+const SKELETON_NAMES = ['w-20', 'w-28', 'w-16']
 const OPTIONS = [
   { value: NONE, label: 'Brak dostępu' },
   { value: 'read', label: 'Tylko odczyt' },
   { value: 'write', label: 'Odczyt i zapis' },
 ]
 
-// Uprawnienia zwykłych użytkowników do udziału — administratorzy mają pełny dostęp zawsze
 export default function PermissionsDialog({ share, onSave }) {
   const [open, setOpen] = useState(false)
   const [users, setUsers] = useState(null)
@@ -73,7 +75,17 @@ export default function PermissionsDialog({ share, onSave }) {
             Użytkownik bez dostępu nie widzi tego udziału.
           </DialogDescription>
         </DialogHeader>
-        {!users && !error && <Spinner className="mx-auto my-6 size-5 text-muted-foreground" />}
+        {!users && !error && (
+          <Loading className="divide-y rounded-lg border">
+            {SKELETON_NAMES.map((width) => (
+              <div key={width} className="flex items-center gap-3 px-3 py-2">
+                <Skeleton className="size-4 shrink-0 rounded-full" />
+                <Skeleton className={cn('h-4', width)} />
+                <Skeleton className="ml-auto h-7 w-40 shrink-0 pointer-coarse:h-9" />
+              </div>
+            ))}
+          </Loading>
+        )}
         {users && regular.length === 0 && (
           <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">Nie ma jeszcze zwykłych użytkowników.</p>
         )}

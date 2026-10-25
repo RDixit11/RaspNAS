@@ -2,6 +2,7 @@ import { KeyRound, Lock, LockOpen, MoreHorizontal, Plus, Trash2, UserCog, UserRo
 import { useId, useState } from 'react'
 import ErrorAlert from '@/components/ErrorAlert'
 import FormError from '@/components/FormError'
+import Loading from '@/components/Loading'
 import PageHeader from '@/components/PageHeader'
 import PasswordInput from '@/components/PasswordInput'
 import StatusBadge from '@/components/StatusBadge'
@@ -23,13 +24,16 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Spinner } from '@/components/ui/spinner'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/hooks/useAuth'
 import { useResource } from '@/hooks/useResource'
 import { formatRelative } from '@/lib/format'
 import { ROLE } from '@/lib/labels'
 import { plural } from '@/lib/plural'
+import { cn } from '@/lib/utils'
 import { createUser, deleteUser, listUsers, updateUser } from '@/services/users'
+
+const SKELETON_NAMES = ['w-20', 'w-14', 'w-24', 'w-16']
 
 function UserFormDialog({ open, onOpenChange, onSave }) {
   const id = useId()
@@ -175,6 +179,30 @@ function Confirm({ confirm, onClose }) {
   )
 }
 
+function UsersSkeleton() {
+  return (
+    <Card>
+      <CardContent>
+        <Loading className="-my-3 divide-y">
+          {SKELETON_NAMES.map((width) => (
+            <div key={width} className="flex items-center gap-3 py-3">
+              <Skeleton className="size-9 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <Skeleton className={cn('h-4', width)} />
+                  <Skeleton className="h-5 w-24 rounded-full" />
+                </div>
+                <Skeleton className="h-3 w-56 max-w-full" />
+              </div>
+              <Skeleton className="size-7 shrink-0 pointer-coarse:size-9" />
+            </div>
+          ))}
+        </Loading>
+      </CardContent>
+    </Card>
+  )
+}
+
 export default function Users() {
   const { user: me } = useAuth()
   const users = useResource(listUsers)
@@ -202,7 +230,7 @@ export default function Users() {
       </PageHeader>
 
       <ErrorAlert error={error ?? users.error} onClose={error ? () => setError(null) : undefined} className="mb-6" />
-      {users.loading && <Spinner className="mx-auto my-16 size-6 text-muted-foreground" />}
+      {users.loading && <UsersSkeleton />}
 
       {users.data && (
         <Card>

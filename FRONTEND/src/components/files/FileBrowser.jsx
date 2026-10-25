@@ -7,10 +7,12 @@ import FilePreviewDialog from '@/components/files/FilePreviewDialog'
 import MoveConfirmDialog from '@/components/files/MoveConfirmDialog'
 import MoveDialog from '@/components/files/MoveDialog'
 import NewFolderDialog from '@/components/files/NewFolderDialog'
+import Loading from '@/components/Loading'
 import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useCluster } from '@/hooks/useCluster'
 import { fileIcon, joinPath } from '@/lib/files'
@@ -26,6 +28,8 @@ const FILE_FORMS = ['plik', 'pliki', 'plików']
 const ENTRY_DRAG_TYPE = 'application/x-nas-entry'
 // podświetlenie folderu, nad którym trzymamy przeciągany plik
 const DROP_TARGET = 'bg-primary/10 ring-2 ring-primary ring-inset'
+
+const SKELETON_NAMES = ['w-40', 'w-56', 'w-32', 'w-48', 'w-36']
 
 function normalizePath(value) {
   const parts = (value ?? '').split('/').filter(Boolean)
@@ -83,6 +87,79 @@ function UploadProgress({ upload }) {
       </div>
       <Progress value={percent} aria-label="Postęp wysyłania" />
     </div>
+  )
+}
+
+function FileTableHead() {
+  return (
+    <thead className="text-left text-xs text-muted-foreground">
+      <tr className="border-b">
+        <th className="w-full py-2 pr-2 font-medium">Nazwa</th>
+        <th className="hidden px-2 py-2 font-medium sm:table-cell">Rozmiar</th>
+        <th className="hidden px-2 py-2 font-medium md:table-cell">Węzeł</th>
+        <th className="hidden px-2 py-2 font-medium lg:table-cell">Zmieniono</th>
+        <th className="w-px py-2">
+          <span className="sr-only">Akcje</span>
+        </th>
+      </tr>
+    </thead>
+  )
+}
+
+function FileRowsSkeleton() {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <FileTableHead />
+        <tbody className="divide-y">
+          {SKELETON_NAMES.map((width) => (
+            <tr key={width}>
+              <td className="w-full max-w-0 py-1.5 pr-2">
+                <div className="flex items-center gap-2.5 py-1 pointer-coarse:py-2">
+                  <Skeleton className="size-4 shrink-0" />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <Skeleton className={cn('h-4 max-w-full', width)} />
+                    <Skeleton className="h-3 w-24 md:hidden" />
+                  </div>
+                </div>
+              </td>
+              <td className="hidden px-2 sm:table-cell">
+                <Skeleton className="h-4 w-14" />
+              </td>
+              <td className="hidden px-2 md:table-cell">
+                <Skeleton className="h-4 w-20" />
+              </td>
+              <td className="hidden px-2 lg:table-cell">
+                <Skeleton className="h-4 w-28" />
+              </td>
+              <td className="py-1.5">
+                <Skeleton className="size-7 pointer-coarse:size-9" />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export function FileBrowserSkeleton() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Pliki</CardTitle>
+        <Skeleton className="h-4 w-72 max-w-full" />
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="rounded-lg border bg-muted/40 px-2 py-1">
+          <div className="flex h-6 items-center gap-1.5 px-1.5 pointer-coarse:h-9">
+            <Skeleton className="size-4 bg-foreground/10" />
+            <Skeleton className="h-4 w-28 bg-foreground/10" />
+          </div>
+        </div>
+        <FileRowsSkeleton />
+      </CardContent>
+    </Card>
   )
 }
 
@@ -290,7 +367,11 @@ export default function FileBrowser({ share, readOnly, onChanged }) {
         )}
 
         {entries === null ? (
-          !error && <Spinner className="mx-auto my-10 size-6 text-muted-foreground" />
+          !error && (
+            <Loading>
+              <FileRowsSkeleton />
+            </Loading>
+          )
         ) : entries.length === 0 ? (
           <div className="grid place-items-center gap-2 rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
             <Folder className="size-6" />
@@ -305,17 +386,7 @@ export default function FileBrowser({ share, readOnly, onChanged }) {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted-foreground">
-                <tr className="border-b">
-                  <th className="w-full py-2 pr-2 font-medium">Nazwa</th>
-                  <th className="hidden px-2 py-2 font-medium sm:table-cell">Rozmiar</th>
-                  <th className="hidden px-2 py-2 font-medium md:table-cell">Węzeł</th>
-                  <th className="hidden px-2 py-2 font-medium lg:table-cell">Zmieniono</th>
-                  <th className="w-px py-2">
-                    <span className="sr-only">Akcje</span>
-                  </th>
-                </tr>
-              </thead>
+              <FileTableHead />
               <tbody className="divide-y">
                 {entries.map((entry) => {
                   const entryPath = joinPath(path, entry.name)

@@ -1,6 +1,13 @@
 import UsageBar from '@/components/UsageBar'
+import { Skeleton } from '@/components/ui/skeleton'
 import { formatBytes, formatDuration } from '@/lib/format'
 import { cn } from '@/lib/utils'
+
+const METRIC_SKELETONS = [
+  ['w-14', 'w-8'],
+  ['w-20', 'w-24'],
+  ['w-28', 'w-24'],
+]
 
 function Metric({ label, value, children }) {
   return (
@@ -44,6 +51,26 @@ export default function NodeMetrics({ node }) {
           <span>Działa od {since}</span>
         </p>
       )}
+    </div>
+  )
+}
+
+export function NodeMetricsSkeleton() {
+  return (
+    <div className="space-y-3">
+      {METRIC_SKELETONS.map(([label, value]) => (
+        <div key={label} className="space-y-1.5">
+          <div className="flex justify-between gap-2">
+            <Skeleton className={cn('h-3', label)} />
+            <Skeleton className={cn('h-3', value)} />
+          </div>
+          <Skeleton className="h-1.5 rounded-full" />
+        </div>
+      ))}
+      <div className="flex justify-between gap-3">
+        <Skeleton className="h-3 w-28" />
+        <Skeleton className="h-3 w-20" />
+      </div>
     </div>
   )
 }

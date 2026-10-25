@@ -4,15 +4,16 @@ import { Link } from 'react-router-dom'
 import AddNodeDialog from '@/components/cluster/AddNodeDialog'
 import DiskStrip from '@/components/cluster/DiskStrip'
 import JoinRequests from '@/components/cluster/JoinRequests'
-import NodeMetrics from '@/components/cluster/NodeMetrics'
+import NodeMetrics, { NodeMetricsSkeleton } from '@/components/cluster/NodeMetrics'
 import NodeStatusBadge from '@/components/cluster/NodeStatusBadge'
 import ErrorAlert from '@/components/ErrorAlert'
+import Loading from '@/components/Loading'
 import PageHeader from '@/components/PageHeader'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Spinner } from '@/components/ui/spinner'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useCluster } from '@/hooks/useCluster'
 import { useResource } from '@/hooks/useResource'
 import { formatBytes } from '@/lib/format'
@@ -42,6 +43,27 @@ function NodeCard({ node }) {
         </CardContent>
       </Card>
     </Link>
+  )
+}
+
+function NodeCardSkeleton() {
+  return (
+    <Card>
+      <CardHeader>
+        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-4 w-44 max-w-full" />
+        <CardAction>
+          <Skeleton className="h-5 w-16 rounded-full" />
+        </CardAction>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <NodeMetricsSkeleton />
+        <div className="flex flex-wrap gap-1.5">
+          <Skeleton className="h-6 w-24" />
+          <Skeleton className="h-6 w-24" />
+        </div>
+      </CardContent>
+    </Card>
   )
 }
 
@@ -104,7 +126,13 @@ export default function Nodes() {
         )}
         {requests.data?.length > 0 && <JoinRequests requests={requests.data} onChanged={refreshAll} onApproved={handleJoined} />}
 
-        {nodes.loading && <Spinner className="mx-auto my-16 size-6 text-muted-foreground" />}
+        {nodes.loading && (
+          <Loading className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 3 }, (_, index) => (
+              <NodeCardSkeleton key={index} />
+            ))}
+          </Loading>
+        )}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {nodes.data?.map((node) => (
             <NodeCard key={node.id} node={node} />

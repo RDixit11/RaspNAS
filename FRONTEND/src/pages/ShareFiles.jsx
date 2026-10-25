@@ -1,12 +1,13 @@
 import { ArrowLeft, FolderX } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
-import FileBrowser from '@/components/files/FileBrowser'
-import SharePaths from '@/components/SharePaths'
+import FileBrowser, { FileBrowserSkeleton } from '@/components/files/FileBrowser'
+import Loading from '@/components/Loading'
+import SharePaths, { SharePathsSkeleton } from '@/components/SharePaths'
 import StatusBadge from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { Spinner } from '@/components/ui/spinner'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useResource } from '@/hooks/useResource'
 import { formatBytes } from '@/lib/format'
 import { ACCESS } from '@/lib/labels'
@@ -22,12 +23,45 @@ function BackLink() {
   )
 }
 
+function ShareSkeleton() {
+  return (
+    <Loading>
+      <div className="mb-6 flex items-center gap-3">
+        <Skeleton className="h-8 w-48 max-w-full" />
+        <Skeleton className="h-5 w-24 shrink-0 rounded-full" />
+      </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
+          <FileBrowserSkeleton />
+        </div>
+        <Card className="self-start">
+          <CardHeader>
+            <CardTitle>Podłączenie w systemie</CardTitle>
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-2/3" />
+          </CardHeader>
+          <CardContent>
+            <SharePathsSkeleton />
+          </CardContent>
+        </Card>
+      </div>
+    </Loading>
+  )
+}
+
 export default function ShareFiles() {
   const { shareId } = useParams()
   const shares = useResource(listShares)
   const share = shares.data?.find((item) => item.id === shareId)
 
-  if (shares.loading) return <Spinner className="mx-auto my-16 size-6 text-muted-foreground" />
+  if (shares.loading) {
+    return (
+      <>
+        <BackLink />
+        <ShareSkeleton />
+      </>
+    )
+  }
   if (!share) {
     return (
       <>

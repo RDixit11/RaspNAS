@@ -1,4 +1,5 @@
 import CopyButton from '@/components/CopyButton'
+import { Skeleton } from '@/components/ui/skeleton'
 
 // Ścieżki do podłączenia udziału w systemie: SMB (Windows/macOS) i NFS (Linux)
 export default function SharePaths({ share }) {
@@ -23,5 +24,18 @@ export default function SharePaths({ share }) {
         </div>
       ))}
     </dl>
+  )
+}
+
+export function SharePathsSkeleton() {
+  return (
+    <div className="space-y-1.5">
+      {['smb', 'nfs'].map((protocol) => (
+        <div key={protocol} className="flex items-center gap-2">
+          <Skeleton className="h-4 w-10 shrink-0" />
+          <Skeleton className="h-8 flex-1 pointer-coarse:h-10" />
+        </div>
+      ))}
+    </div>
   )
 }

@@ -1,14 +1,32 @@
 import { FolderOpen, Lock, PenLine } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ErrorAlert from '@/components/ErrorAlert'
+import Loading from '@/components/Loading'
 import PageHeader from '@/components/PageHeader'
 import StatusBadge from '@/components/StatusBadge'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { Spinner } from '@/components/ui/spinner'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useResource } from '@/hooks/useResource'
 import { formatBytes } from '@/lib/format'
 import { listShares } from '@/services/shares'
+
+function ShareCardSkeleton() {
+  return (
+    <Card>
+      <CardHeader>
+        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-4 w-48 max-w-full" />
+        <CardAction>
+          <Skeleton className="h-5 w-16 rounded-full" />
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <Skeleton className="h-4 w-28" />
+      </CardContent>
+    </Card>
+  )
+}
 
 export default function Files() {
   const { data: shares, error, loading } = useResource(listShares)
@@ -17,7 +35,13 @@ export default function Files() {
     <>
       <PageHeader title="Pliki" description="Udziały, do których masz dostęp. Każdy z nich to folder w jednym systemie plików wszystkich węzłów." />
       <ErrorAlert error={error} />
-      {loading && <Spinner className="mx-auto my-16 size-6 text-muted-foreground" />}
+      {loading && (
+        <Loading className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }, (_, index) => (
+            <ShareCardSkeleton key={index} />
+          ))}
+        </Loading>
+      )}
       {shares?.length === 0 && (
         <Empty className="border">
           <EmptyHeader>

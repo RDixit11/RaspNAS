@@ -27,6 +27,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/hooks/useAuth'
 import { useCluster } from '@/hooks/useCluster'
 import { ROLE } from '@/lib/labels'
@@ -112,16 +113,18 @@ function UserMenu() {
 
 export default function AppSidebar() {
   const { isAdmin } = useAuth()
-  const { data: cluster } = useCluster()
+  const { data: cluster, loading } = useCluster()
 
   return (
     <Sidebar>
       <SidebarHeader className="gap-1 px-3 py-3">
         <Logo className="text-base" />
-        {cluster && (
+        {cluster ? (
           <p className="truncate pl-10 text-xs text-muted-foreground" title="Koordynator, z którym jesteś połączony">
             {cluster.coordinator.name} · {cluster.coordinator.ip}
           </p>
+        ) : (
+          loading && <Skeleton className="my-0.5 ml-10 h-3 w-36" />
         )}
       </SidebarHeader>
       <SidebarContent>

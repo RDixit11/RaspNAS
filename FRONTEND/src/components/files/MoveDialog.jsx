@@ -1,12 +1,22 @@
 import { Folder, FolderOpen } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import FormError from '@/components/FormError'
+import Loading from '@/components/Loading'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Spinner } from '@/components/ui/spinner'
+import { Skeleton } from '@/components/ui/skeleton'
 import { baseName, canMoveTo, parentPath } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 import { listFolders } from '@/services/files'
+
+const SKELETON_FOLDERS = [
+  [0, 'w-24'],
+  [1, 'w-32'],
+  [2, 'w-20'],
+  [1, 'w-28'],
+]
+
+const indent = (depth) => ({ paddingLeft: `${0.5 + depth * 1.25}rem` })
 
 // Formularz w DialogContent — przy każdym otwarciu wczytuje foldery od nowa
 function FolderPicker({ shareId, rootName, entry, onMove, onCancel }) {
@@ -44,7 +54,16 @@ function FolderPicker({ shareId, rootName, entry, onMove, onCancel }) {
       </DialogHeader>
 
       {folders === null ? (
-        !error && <Spinner className="mx-auto my-6 size-5 text-muted-foreground" />
+        !error && (
+          <Loading className="rounded-lg border p-1">
+            {SKELETON_FOLDERS.map(([depth, width]) => (
+              <div key={width} style={indent(depth)} className="flex h-8 items-center gap-2 pr-2 pointer-coarse:h-10">
+                <Skeleton className="size-4 shrink-0" />
+                <Skeleton className={cn('h-4', width)} />
+              </div>
+            ))}
+          </Loading>
+        )
       ) : (
         <ul aria-label="Folder docelowy" className="max-h-72 overflow-y-auto rounded-lg border p-1">
           {folders.map((folder) => {
@@ -59,7 +78,7 @@ function FolderPicker({ shareId, rootName, entry, onMove, onCancel }) {
                   disabled={!allowed}
                   aria-pressed={selected === folder}
                   onClick={() => setSelected(folder)}
-                  style={{ paddingLeft: `${0.5 + depth * 1.25}rem` }}
+                  style={indent(depth)}
                   className={cn(
                     'flex w-full min-w-0 items-center gap-2 rounded-md py-1.5 pr-2 text-left text-sm enabled:hover:bg-muted disabled:cursor-not-allowed disabled:text-muted-foreground pointer-coarse:py-2.5',
                     selected === folder && 'bg-primary/10 font-medium text-primary enabled:hover:bg-primary/15',

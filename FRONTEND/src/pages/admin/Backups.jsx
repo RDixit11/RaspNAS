@@ -4,6 +4,7 @@ import ScheduleDialog from '@/components/backups/ScheduleDialog'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import ErrorAlert from '@/components/ErrorAlert'
 import FormError from '@/components/FormError'
+import Loading from '@/components/Loading'
 import PageHeader from '@/components/PageHeader'
 import StatusBadge from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
@@ -15,6 +16,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useCluster } from '@/hooks/useCluster'
 import { useResource } from '@/hooks/useResource'
@@ -184,6 +186,27 @@ function LastRun({ job }) {
   )
 }
 
+function BackupCardSkeleton() {
+  return (
+    <Card>
+      <CardHeader>
+        <Skeleton className="h-5 w-40" />
+        <Skeleton className="h-4 w-64 max-w-full" />
+      </CardHeader>
+      <CardContent className="space-y-2">
+        <Skeleton className="h-4 w-48" />
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-5 w-16 rounded-full" />
+          <Skeleton className="h-4 w-32" />
+        </div>
+      </CardContent>
+      <CardFooter>
+        <Skeleton className="h-7 w-32 bg-foreground/10 pointer-coarse:h-9" />
+      </CardFooter>
+    </Card>
+  )
+}
+
 export default function Backups() {
   const cluster = useCluster()
   // gdy kopia trwa — odświeżanie co sekundę, żeby pasek postępu był płynny
@@ -214,7 +237,12 @@ export default function Backups() {
       </PageHeader>
 
       <ErrorAlert error={error ?? backups.error} onClose={error ? () => setError(null) : undefined} className="mb-6" />
-      {backups.loading && <Spinner className="mx-auto my-16 size-6 text-muted-foreground" />}
+      {backups.loading && (
+        <Loading className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <BackupCardSkeleton />
+          <BackupCardSkeleton />
+        </Loading>
+      )}
       {backups.data?.length === 0 && (
         <Empty className="border">
           <EmptyHeader>
