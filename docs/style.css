@@ -119,3 +119,71 @@ footer {
     font-size: 0.85rem;
     margin-top: auto;
 }
+
+.docs-container {
+    display: flex;
+    flex: 1; /* zajmuje całą dostępną wysokość między nav a footerem */
+}
+
+/* Panel boczny (Sidebar) */
+.sidebar {
+    width: 260px;
+    background-color: #1e293b;
+    border-right: 1px solid #334155;
+    padding: 20px;
+    position: sticky;
+    top: 0;
+    height: calc(100vh - 100px);
+    overflow-y: auto;
+}
+
+.sidebar h3 {
+    font-size: 1.1rem;
+    color: #cbd5e1;
+    margin-top: 0;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar li {
+    margin-bottom: 8px;
+}
+
+.sidebar a {
+    color: #94a3b8;
+    text-decoration: none;
+    display: block;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.sidebar a:hover {
+    background-color: #334155;
+    color: #ffffff;
+}
+
+.docs-content {
+    flex: 1;
+    padding: 40px;
+    max-width: 900px;
+}
+
+.docs-content section {
+    margin-bottom: 60px;
+    scroll-margin-top: 20px;
+}
+
+.docs-content h2 {
+    color: #ffffff;
+    border-bottom: 2px solid #334155;
+    padding-bottom: 8px;
+    margin-top: 0;
+}
