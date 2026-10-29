@@ -122,10 +122,10 @@ footer {
 
 .docs-container {
     display: flex;
-    flex: 1; /* zajmuje całą dostępną wysokość między nav a footerem */
+    flex: 1;
+    padding-right: 260px;
 }
 
-/* Panel boczny (Sidebar) */
 .sidebar {
     width: 260px;
     background-color: #1e293b;
@@ -186,4 +186,25 @@ footer {
     border-bottom: 2px solid #334155;
     padding-bottom: 8px;
     margin-top: 0;
+}
+
+@media (max-width: 760px) {
+    .docs-container {
+        flex-direction: column;
+        padding-right: 0;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: 0;
+        border-bottom: 1px solid #334155;
+    }
+
+    .docs-content {
+        width: 90%;
+        margin: 1.5rem auto;
+        padding: 1.5rem;
+    }
 }
