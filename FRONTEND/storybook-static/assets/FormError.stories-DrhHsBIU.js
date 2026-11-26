@@ -1,0 +1,5 @@
+import{n as e}from"./rolldown-runtime-DkW27tQK.js";import{t}from"./jsx-runtime-DeHZSEgm.js";function n({children:e}){return e?(0,r.jsx)(`p`,{role:`alert`,className:`text-sm text-destructive`,children:e}):null}var r;function i(){return(i=e((()=>{r=t(),n.__docgenInfo={description:``,methods:[],displayName:`FormError`}})))()}var a,o,s,c;function l(){return(l=e((()=>{i(),a={title:`Components/FormError`,component:n,tags:[`autodocs`],args:{children:`This field is required.`},argTypes:{children:{control:`text`,description:`Validation error message.`}},parameters:{docs:{description:{component:`Component used to display form validation errors.`}}}},o={},s={args:{children:``}},c=[`Visible`,`Hidden`],o.parameters={...o.parameters,docs:{...o.parameters?.docs,source:{originalSource:`{}`,...o.parameters?.docs?.source}}},s.parameters={...s.parameters,docs:{...s.parameters?.docs,source:{originalSource:`{
+  args: {
+    children: ''
+  }
+}`,...s.parameters?.docs?.source}}}})))()}l();export{s as Hidden,o as Visible,c as __namedExportsOrder,a as default};
