@@ -1,6 +1,7 @@
 {
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "build-storybook": "storybook build"
   },
   "devDependencies": {
     "@babel/core": "^8.0.7",

@@ -1,0 +1,63 @@
+name: Build Storybook for GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - FRONTEND/.storybook/**
+      - FRONTEND/src/stories/**
+      - FRONTEND/src/components/**
+      - FRONTEND/src/lib/**
+      - FRONTEND/src/assets/**
+      - FRONTEND/src/index.css
+      - FRONTEND/package.json
+      - FRONTEND/package-lock.json
+      - FRONTEND/vite.config.js
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: storybook-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: FRONTEND/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: FRONTEND
+        run: npm ci
+
+      - name: Build Storybook
+        working-directory: FRONTEND
+        run: npm run build-storybook
+
+      - name: Checkout gh-pages
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Update Storybook on gh-pages
+        run: |
+          mkdir -p gh-pages/docs/storybook
+          rsync -a --delete FRONTEND/storybook-static/ gh-pages/docs/storybook/
+          git -C gh-pages config user.name "github-actions[bot]"
+          git -C gh-pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C gh-pages add docs/storybook
+          if ! git -C gh-pages diff --cached --quiet; then
+            git -C gh-pages commit -m "Build Storybook from main"
+            git -C gh-pages push origin gh-pages
+          fi
