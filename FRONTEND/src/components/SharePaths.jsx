@@ -18,7 +18,7 @@ export default function SharePaths({ share }) {
           </dt>
           <dd className="flex min-w-0 flex-1 items-center gap-1 rounded-md bg-muted px-2 py-1">
             <code className="min-w-0 flex-1 truncate font-mono text-xs">{path.value}</code>
-            <CopyButton text={path.value} label={`Kopiuj ścieżkę ${path.label}`} />
+            <CopyButton text={path.value} label={`Kopiuj ścieżkę ${path.label}`} testId={`share-path-copy-${path.label.toLowerCase()}`} />
           </dd>
         </div>
       ))}
