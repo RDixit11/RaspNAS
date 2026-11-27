@@ -10,7 +10,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 
-export default function ConfirmDialog({ trigger, title, description, confirmLabel = 'Usuń', onConfirm }) {
+export default function ConfirmDialog({ trigger, title, description, confirmLabel = 'Usuń', confirmTestId, onConfirm }) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
@@ -21,7 +21,7 @@ export default function ConfirmDialog({ trigger, title, description, confirmLabe
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Anuluj</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          <AlertDialogAction data-testid={confirmTestId} variant="destructive" onClick={onConfirm}>
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

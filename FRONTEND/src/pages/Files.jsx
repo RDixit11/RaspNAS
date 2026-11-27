@@ -17,7 +17,7 @@ export default function Files() {
     <>
       <PageHeader title="Pliki" description="Udziały, do których masz dostęp. Każdy z nich to folder w jednym systemie plików wszystkich węzłów." />
       <ErrorAlert error={error} />
-      {loading && <Spinner className="mx-auto my-16 size-6 text-muted-foreground" />}
+      {loading && <Spinner data-testid="files-loading" className="mx-auto my-16 size-6 text-muted-foreground" />}
       {shares?.length === 0 && (
         <Empty className="border">
           <EmptyHeader>

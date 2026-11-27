@@ -45,7 +45,7 @@ export default function NewFolderDialog({ onCreate }) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button data-testid="files-new-folder" variant="outline" size="sm">
           <FolderPlus /> Nowy folder
         </Button>
       </DialogTrigger>
@@ -57,11 +57,18 @@ export default function NewFolderDialog({ onCreate }) {
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="folder-name">Nazwa</Label>
-            <Input id="folder-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={255} required />
+            <Input
+              id="folder-name"
+              data-testid="new-folder-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={255}
+              required
+            />
           </div>
           <FormError>{error}</FormError>
           <DialogFooter>
-            <Button type="submit" disabled={saving}>
+            <Button data-testid="new-folder-submit" type="submit" disabled={saving}>
               {saving ? 'Tworzenie…' : 'Utwórz'}
             </Button>
           </DialogFooter>

@@ -249,11 +249,12 @@ export default function FileBrowser({ share, readOnly, onChanged }) {
         {!readOnly && (
           <CardAction className="col-start-1 row-span-1 row-start-3 mt-2 flex flex-wrap gap-2 justify-self-start sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:justify-self-end">
             <NewFolderDialog onCreate={(name) => createFolder(share.id, path, name).then(refresh)} />
-            <Button size="sm" onClick={() => inputRef.current?.click()} disabled={Boolean(upload)}>
+            <Button data-testid="files-upload" size="sm" onClick={() => inputRef.current?.click()} disabled={Boolean(upload)}>
               <Upload /> Wyślij
             </Button>
             <input
               ref={inputRef}
+              data-testid="files-upload-input"
               type="file"
               multiple
               hidden
@@ -372,7 +373,12 @@ export default function FileBrowser({ share, readOnly, onChanged }) {
                         <div className="flex justify-end gap-0.5">
                           {entry.type === 'file' && available && (
                             <Button asChild variant="ghost" size="icon-sm">
-                              <a href={fileUrl(share.id, entryPath, { download: true })} download={entry.name} aria-label={`Pobierz ${entry.name}`}>
+                              <a
+                                href={fileUrl(share.id, entryPath, { download: true })}
+                                download={entry.name}
+                                aria-label={`Pobierz ${entry.name}`}
+                                data-testid={`files-download-${entry.name}`}
+                              >
                                 <Download />
                               </a>
                             </Button>
@@ -382,6 +388,7 @@ export default function FileBrowser({ share, readOnly, onChanged }) {
                               variant="ghost"
                               size="icon-sm"
                               aria-label={`Przenieś ${entry.name}`}
+                              data-testid={`files-move-${entry.name}`}
                               title="Przenieś do…"
                               disabled={!available}
                               onClick={() => setMoving({ path: entryPath, name: entry.name, type: entry.type })}
@@ -392,10 +399,17 @@ export default function FileBrowser({ share, readOnly, onChanged }) {
                           {!readOnly && (
                             <ConfirmDialog
                               trigger={
-                                <Button variant="ghost" size="icon-sm" aria-label={`Usuń ${entry.name}`} disabled={!available}>
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  aria-label={`Usuń ${entry.name}`}
+                                  data-testid={`files-delete-${entry.name}`}
+                                  disabled={!available}
+                                >
                                   <Trash2 />
                                 </Button>
                               }
+                              confirmTestId={`files-delete-confirm-${entry.name}`}
                               title={entry.type === 'dir' ? `Usunąć folder „${entry.name}”?` : `Usunąć „${entry.name}”?`}
                               description={
                                 entry.type === 'dir'
