@@ -13,11 +13,11 @@ const TITLES = {
   507: 'Brak miejsca',
 }
 
-export default function ErrorAlert({ error, title, onClose, className }) {
+export default function ErrorAlert({ error, title, onClose, className, testId }) {
   if (!error) return null
 
   return (
-    <Alert variant="destructive" className={cn(onClose && 'has-data-[slot=alert-action]:pr-10', className)}>
+    <Alert data-testid={testId} variant="destructive" className={cn(onClose && 'has-data-[slot=alert-action]:pr-10', className)}>
       <CircleAlert />
       <AlertTitle>{title ?? TITLES[error.status] ?? 'Coś poszło nie tak'}</AlertTitle>
       <AlertDescription>{error.message}</AlertDescription>
