@@ -1,1 +1,0 @@
-import{t as e}from"./iframe-DGALSrFy.js";e();
