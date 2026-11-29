@@ -5,6 +5,7 @@ API jest serwerem Flask NAS dla aplikacji frontend. Operacje SMB, kont użytkown
 ## 1. Podstawowe zasady
 
 - Należy uruchamiać na maszynie wirtualnej
+- Należy uruchamiać z sudo
 - Do działania wymaga Samby
 - Format zwykłych odpowiedzi: `application/json`
 - Ciało żądań JSON: nagłówek `Content-Type: application/json`
