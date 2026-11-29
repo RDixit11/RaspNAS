@@ -21,16 +21,16 @@ const LEVEL_ICON = {
   error: { icon: CircleAlert, className: 'text-red-500' },
 }
 
-function Filter({ label, value, onChange, options }) {
+function Filter({ label, testId, optionTestId, value, onChange, options }) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={label} className="w-full sm:w-44">
+      <SelectTrigger aria-label={label} data-testid={testId} className="w-full sm:w-44">
         <SelectValue />
       </SelectTrigger>
       <SelectContent position="popper">
-        <SelectItem value={ALL}>{label}: wszystkie</SelectItem>
+        <SelectItem value={ALL} data-testid={`${optionTestId}-all`}>{label}: wszystkie</SelectItem>
         {Object.entries(options).map(([key, text]) => (
-          <SelectItem key={key} value={key}>
+          <SelectItem key={key} value={key} data-testid={`${optionTestId}-${key}`}>
             {text}
           </SelectItem>
         ))}
@@ -68,11 +68,26 @@ export default function Logs() {
           className="min-w-0 flex-1 sm:min-w-56"
           placeholder="Szukaj w treści, użytkowniku, adresie IP"
           aria-label="Szukaj w dzienniku"
+          data-testid="logs-search"
           value={query}
           onChange={(e) => update(setQuery)(e.target.value)}
         />
-        <Filter label="Poziom" value={level} onChange={update(setLevel)} options={LOG_LEVEL} />
-        <Filter label="Kategoria" value={category} onChange={update(setCategory)} options={LOG_CATEGORY} />
+        <Filter
+          label="Poziom"
+          testId="logs-level-filter"
+          optionTestId="logs-level-option"
+          value={level}
+          onChange={update(setLevel)}
+          options={LOG_LEVEL}
+        />
+        <Filter
+          label="Kategoria"
+          testId="logs-category-filter"
+          optionTestId="logs-category-option"
+          value={category}
+          onChange={update(setCategory)}
+          options={LOG_CATEGORY}
+        />
       </div>
 
       <ErrorAlert error={logs.error} className="mb-4" />
@@ -82,14 +97,18 @@ export default function Logs() {
           {logs.data?.items.length === 0 && (
             <p className="py-10 text-center text-sm text-muted-foreground">Brak zdarzeń pasujących do filtrów.</p>
           )}
-          <ol className="-mt-3 divide-y">
+          <ol data-testid="logs-list" className="-mt-3 divide-y">
             {logs.data?.items.map((event) => {
               const { icon: Icon, className } = LEVEL_ICON[event.level]
               return (
-                <li key={event.id} className={cn('flex gap-3 py-3', event.level === 'error' && 'bg-red-500/5')}>
+                <li
+                  key={event.id}
+                  data-testid={`log-entry-${event.id}`}
+                  className={cn('flex gap-3 py-3', event.level === 'error' && 'bg-red-500/5')}
+                >
                   <Icon className={cn('mt-0.5 size-4 shrink-0', className)} aria-label={LOG_LEVEL[event.level]} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm wrap-anywhere">{event.message}</p>
+                    <p data-testid={`log-message-${event.id}`} className="text-sm wrap-anywhere">{event.message}</p>
                     <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
                       <time dateTime={event.time}>{formatDate(event.time)}</time>
                       <span>· {LOG_CATEGORY[event.category]}</span>
