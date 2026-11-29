@@ -1,1 +1,0 @@
-# Usmiechnij sie :)
