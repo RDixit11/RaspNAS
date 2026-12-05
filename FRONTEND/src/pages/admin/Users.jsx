@@ -72,34 +72,34 @@ function UserFormDialog({ open, onOpenChange, onSave }) {
       <DialogContent>
         <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4">
           <DialogHeader>
-            <DialogTitle>Nowy użytkownik</DialogTitle>
+            <DialogTitle data-testid="user-form-title">Nowy użytkownik</DialogTitle>
             <DialogDescription>Dostęp do udziałów nadasz potem w sekcji Udziały → Uprawnienia.</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor={`${id}-username`}>Nazwa użytkownika</Label>
-            <Input id={`${id}-username`} autoComplete="off" value={username} onChange={(e) => setUsername(e.target.value)} required autoFocus />
+            <Input data-testid="user-form-username" id={`${id}-username`} autoComplete="off" value={username} onChange={(e) => setUsername(e.target.value)} required autoFocus />
             <p className="text-xs text-muted-foreground">3–32 znaki: litery, cyfry, kropka, myślnik, podkreślnik.</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor={`${id}-password`}>Hasło początkowe</Label>
-            <PasswordInput id={`${id}-password`} autoComplete="new-password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <PasswordInput data-testid="user-form-password" id={`${id}-password`} autoComplete="new-password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required />
             <p className="text-xs text-muted-foreground">Co najmniej 6 znaków. Użytkownik może je potem zmienić w swoim koncie.</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor={`${id}-role`}>Rola</Label>
             <Select value={role} onValueChange={setRole}>
-              <SelectTrigger id={`${id}-role`} className="w-full">
+              <SelectTrigger data-testid="user-form-role" id={`${id}-role`} className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper">
-                <SelectItem value="user">Użytkownik — dostęp do wybranych udziałów</SelectItem>
-                <SelectItem value="admin">Administrator — pełny dostęp</SelectItem>
+                <SelectItem data-testid="user-form-role-option-user" value="user">Użytkownik — dostęp do wybranych udziałów</SelectItem>
+                <SelectItem data-testid="user-form-role-option-admin" value="admin">Administrator — pełny dostęp</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <FormError>{error}</FormError>
           <DialogFooter>
-            <Button type="submit" disabled={saving}>
+            <Button data-testid="user-form-submit" type="submit" disabled={saving}>
               {saving ? 'Tworzenie…' : 'Utwórz konto'}
             </Button>
           </DialogFooter>
@@ -135,16 +135,16 @@ function PasswordDialog({ user, onOpenChange, onSave }) {
         {user && (
           <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4">
             <DialogHeader>
-              <DialogTitle>Nowe hasło dla {user.username}</DialogTitle>
+              <DialogTitle data-testid="user-password-title">Nowe hasło dla {user.username}</DialogTitle>
               <DialogDescription>Przekaż je użytkownikowi bezpiecznym kanałem.</DialogDescription>
             </DialogHeader>
             <div className="space-y-2">
               <Label htmlFor={`${id}-password`}>Nowe hasło</Label>
-              <PasswordInput id={`${id}-password`} autoComplete="new-password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required autoFocus />
+              <PasswordInput data-testid="user-password-input" id={`${id}-password`} autoComplete="new-password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required autoFocus />
             </div>
             <FormError>{error}</FormError>
             <DialogFooter>
-              <Button type="submit" disabled={saving}>
+              <Button data-testid="user-password-submit" type="submit" disabled={saving}>
                 {saving ? 'Zapisywanie…' : 'Ustaw hasło'}
               </Button>
             </DialogFooter>
@@ -163,12 +163,12 @@ function Confirm({ confirm, onClose }) {
         {confirm && (
           <>
             <AlertDialogHeader>
-              <AlertDialogTitle>{confirm.title}</AlertDialogTitle>
+              <AlertDialogTitle data-testid="user-confirm-title">{confirm.title}</AlertDialogTitle>
               <AlertDialogDescription>{confirm.description}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Anuluj</AlertDialogCancel>
-              <AlertDialogAction variant="destructive" onClick={confirm.action}>
+              <AlertDialogAction data-testid="user-confirm-action" variant="destructive" onClick={confirm.action}>
                 {confirm.label}
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -183,7 +183,7 @@ function UsersSkeleton() {
   return (
     <Card>
       <CardContent>
-        <Loading className="-my-3 divide-y">
+        <Loading data-testid="users-loading" className="-my-3 divide-y">
           {SKELETON_NAMES.map((width) => (
             <div key={width} className="flex items-center gap-3 py-3">
               <Skeleton className="size-9 shrink-0 rounded-full" />
@@ -223,32 +223,32 @@ export default function Users() {
 
   return (
     <>
-      <PageHeader title="Użytkownicy" description="Konta z dostępem do serwera. Administrator ma pełny dostęp, zwykły użytkownik — tylko do udziałów, które mu nadasz.">
-        <Button onClick={() => setCreating(true)}>
+      <PageHeader testId="users-header" title="Użytkownicy" description="Konta z dostępem do serwera. Administrator ma pełny dostęp, zwykły użytkownik — tylko do udziałów, które mu nadasz.">
+        <Button data-testid="user-create" onClick={() => setCreating(true)}>
           <Plus /> Nowy użytkownik
         </Button>
       </PageHeader>
 
-      <ErrorAlert error={error ?? users.error} onClose={error ? () => setError(null) : undefined} className="mb-6" />
+      <ErrorAlert testId="users-error" error={error ?? users.error} onClose={error ? () => setError(null) : undefined} className="mb-6" />
       {users.loading && <UsersSkeleton />}
 
       {users.data && (
         <Card>
           <CardContent>
-            <ul className="-my-3 divide-y">
+            <ul data-testid="users-list" className="-my-3 divide-y">
               {users.data.map((user) => {
                 const isMe = user.id === me.id
                 return (
-                  <li key={user.id} className="flex items-center gap-3 py-3">
+                  <li key={user.id} data-testid={`user-row-${user.id}`} className="flex items-center gap-3 py-3">
                     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary uppercase">
                       {user.username.slice(0, 2)}
                     </span>
                     <div className="min-w-0 flex-1 space-y-1">
                       <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="truncate font-medium">{user.username}</span>
-                        {isMe && <Badge variant="outline">to Ty</Badge>}
-                        <StatusBadge tone={user.role === 'admin' ? 'info' : 'off'}>{ROLE[user.role]}</StatusBadge>
-                        {!user.active && <StatusBadge tone="error">Zablokowane</StatusBadge>}
+                        <span data-testid={`user-name-${user.id}`} className="truncate font-medium">{user.username}</span>
+                        {isMe && <Badge data-testid={`user-self-${user.id}`} variant="outline">to Ty</Badge>}
+                        <StatusBadge data-testid={`user-role-${user.id}`} tone={user.role === 'admin' ? 'info' : 'off'}>{ROLE[user.role]}</StatusBadge>
+                        {!user.active && <StatusBadge data-testid={`user-status-${user.id}`} tone="error">Zablokowane</StatusBadge>}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {user.lastLoginAt ? `Ostatnie logowanie ${formatRelative(user.lastLoginAt)}` : 'Jeszcze się nie logował(a)'} ·{' '}
@@ -257,23 +257,25 @@ export default function Users() {
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon-sm" aria-label={`Akcje dla ${user.username}`}>
+                        <Button data-testid={`user-actions-${user.id}`} variant="ghost" size="icon-sm" aria-label={`Akcje dla ${user.username}`}>
                           <MoreHorizontal />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="min-w-56">
                         <DropdownMenuItem
+                          data-testid={`user-role-toggle-${user.id}`}
                           disabled={isMe}
                           onSelect={() => run(() => updateUser(user.id, { role: user.role === 'admin' ? 'user' : 'admin' }))}
                         >
                           {user.role === 'admin' ? <UserRound /> : <UserCog />}
                           {user.role === 'admin' ? 'Zmień na zwykłego użytkownika' : 'Nadaj rolę administratora'}
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => setPasswordFor(user)}>
+                        <DropdownMenuItem data-testid={`user-password-open-${user.id}`} onSelect={() => setPasswordFor(user)}>
                           <KeyRound /> Ustaw nowe hasło
                         </DropdownMenuItem>
                         {user.active ? (
                           <DropdownMenuItem
+                            data-testid={`user-lock-${user.id}`}
                             disabled={isMe}
                             onSelect={() =>
                               setConfirm({
@@ -287,12 +289,13 @@ export default function Users() {
                             <Lock /> Zablokuj konto
                           </DropdownMenuItem>
                         ) : (
-                          <DropdownMenuItem onSelect={() => run(() => updateUser(user.id, { active: true }))}>
+                          <DropdownMenuItem data-testid={`user-unlock-${user.id}`} onSelect={() => run(() => updateUser(user.id, { active: true }))}>
                             <LockOpen /> Odblokuj konto
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
+                          data-testid={`user-delete-${user.id}`}
                           variant="destructive"
                           disabled={isMe}
                           onSelect={() =>

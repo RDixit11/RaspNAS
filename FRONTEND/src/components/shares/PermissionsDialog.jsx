@@ -63,13 +63,13 @@ export default function PermissionsDialog({ share, onSave }) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button data-testid={`share-permissions-${share.id}`} variant="outline" size="sm">
           <ShieldCheck /> Uprawnienia
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Uprawnienia: {share.name}</DialogTitle>
+          <DialogTitle data-testid="permissions-dialog-title">Uprawnienia: {share.name}</DialogTitle>
           <DialogDescription>
             {admins.length > 0 && `Administratorzy (${admins.map((u) => u.username).join(', ')}) mają pełny dostęp zawsze. `}
             Użytkownik bez dostępu nie widzi tego udziału.
@@ -90,7 +90,7 @@ export default function PermissionsDialog({ share, onSave }) {
           <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">Nie ma jeszcze zwykłych użytkowników.</p>
         )}
         {regular.length > 0 && (
-          <ul className="max-h-80 divide-y overflow-y-auto rounded-lg border">
+          <ul data-testid="permissions-users" className="max-h-80 divide-y overflow-y-auto rounded-lg border">
             {regular.map((user) => (
               <li key={user.id} className="flex items-center gap-3 px-3 py-2">
                 <UserRound className="size-4 shrink-0 text-muted-foreground" />
@@ -99,7 +99,7 @@ export default function PermissionsDialog({ share, onSave }) {
                   {!user.active && <span className="font-normal text-muted-foreground"> (zablokowane)</span>}
                 </span>
                 <Select value={permissions[user.id] ?? NONE} onValueChange={(value) => change(user.id, value)}>
-                  <SelectTrigger size="sm" aria-label={`Dostęp ${user.username}`} className="w-40 shrink-0">
+                  <SelectTrigger data-testid={`permissions-select-${user.id}`} size="sm" aria-label={`Dostęp ${user.username}`} className="w-40 shrink-0">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent position="popper" align="end">
@@ -116,10 +116,10 @@ export default function PermissionsDialog({ share, onSave }) {
         )}
         <FormError>{error}</FormError>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+          <Button data-testid="permissions-cancel" type="button" variant="outline" onClick={() => setOpen(false)}>
             Anuluj
           </Button>
-          <Button onClick={handleSave} disabled={saving || !users}>
+          <Button data-testid="permissions-submit" onClick={handleSave} disabled={saving || !users}>
             {saving ? 'Zapisywanie…' : 'Zapisz uprawnienia'}
           </Button>
         </DialogFooter>

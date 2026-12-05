@@ -84,7 +84,7 @@ function NewBackupDialog({ shares, nodes, onSave }) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button>
+        <Button data-testid="backup-create-open">
           <Plus /> Nowa kopia
         </Button>
       </DialogTrigger>
@@ -96,7 +96,16 @@ function NewBackupDialog({ shares, nodes, onSave }) {
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor={`${id}-name`}>Nazwa</Label>
-            <Input id={`${id}-name`} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="np. Księgowość co noc" required autoFocus />
+            <Input
+              id={`${id}-name`}
+              data-testid="backup-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={60}
+              placeholder="np. Księgowość co noc"
+              required
+              autoFocus
+            />
           </div>
           <fieldset className="min-w-0 space-y-2">
             <legend className="mb-2 text-sm font-medium">Udziały</legend>
@@ -104,7 +113,12 @@ function NewBackupDialog({ shares, nodes, onSave }) {
               {shares.map((share) => (
                 <li key={share.id}>
                   <label htmlFor={`${id}-${share.id}`} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm pointer-coarse:py-3">
-                    <Checkbox id={`${id}-${share.id}`} checked={selected.includes(share.id)} onCheckedChange={(checked) => toggle(share.id, checked === true)} />
+                    <Checkbox
+                      id={`${id}-${share.id}`}
+                      data-testid={`backup-share-${share.id}`}
+                      checked={selected.includes(share.id)}
+                      onCheckedChange={(checked) => toggle(share.id, checked === true)}
+                    />
                     <span className="min-w-0 flex-1 truncate">{share.name}</span>
                     <span className="text-xs text-muted-foreground">{formatBytes(share.usedBytes)}</span>
                   </label>
@@ -116,13 +130,13 @@ function NewBackupDialog({ shares, nodes, onSave }) {
             <div className="min-w-0 space-y-2">
               <Label htmlFor={`${id}-destination`}>Gdzie zapisać</Label>
               <Select value={destination} onValueChange={setDestination}>
-                <SelectTrigger id={`${id}-destination`} className="w-full">
+                <SelectTrigger id={`${id}-destination`} data-testid="backup-destination" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent position="popper">
-                  <SelectItem value={USB}>Dysk USB koordynatora</SelectItem>
+                  <SelectItem value={USB} data-testid="backup-destination-usb">Dysk USB koordynatora</SelectItem>
                   {nodes.map((node) => (
-                    <SelectItem key={node.id} value={node.id}>
+                    <SelectItem key={node.id} value={node.id} data-testid={`backup-destination-${node.id}`}>
                       Węzeł {node.name}
                     </SelectItem>
                   ))}
@@ -132,12 +146,12 @@ function NewBackupDialog({ shares, nodes, onSave }) {
             <div className="min-w-0 space-y-2">
               <Label htmlFor={`${id}-schedule`}>Kiedy</Label>
               <Select value={scheduleMode} onValueChange={chooseSchedule}>
-                <SelectTrigger id={`${id}-schedule`} className="w-full">
+                <SelectTrigger id={`${id}-schedule`} data-testid="backup-schedule" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent position="popper">
-                  <SelectItem value="manual">Tylko ręcznie</SelectItem>
-                  <SelectItem value="daily">{scheduleLabel(DAILY)}</SelectItem>
+                  <SelectItem value="manual" data-testid="backup-schedule-manual">Tylko ręcznie</SelectItem>
+                  <SelectItem value="daily" data-testid="backup-schedule-daily">{scheduleLabel(DAILY)}</SelectItem>
                   {custom && <SelectItem value="custom">{scheduleLabel(custom)}</SelectItem>}
                   <SelectItem value="more">
                     <SlidersHorizontal /> Więcej…
@@ -148,7 +162,7 @@ function NewBackupDialog({ shares, nodes, onSave }) {
           </div>
           <FormError>{error}</FormError>
           <DialogFooter>
-            <Button type="submit" disabled={saving || !selected.length}>
+            <Button type="submit" data-testid="backup-create-submit" disabled={saving || !selected.length}>
               {saving ? 'Tworzenie…' : 'Utwórz kopię'}
             </Button>
           </DialogFooter>
@@ -163,7 +177,7 @@ function LastRun({ job }) {
   if (job.running) {
     const percent = Math.round((job.progress ?? 0) * 100)
     return (
-      <div role="status" className="space-y-1.5">
+      <div data-testid={`backup-status-${job.id}`} role="status" className="space-y-1.5">
         <div className="flex justify-between text-xs">
           <span className="flex items-center gap-1.5">
             <Spinner className="size-3.5" /> Trwa kopiowanie…
@@ -174,9 +188,9 @@ function LastRun({ job }) {
       </div>
     )
   }
-  if (!job.lastStatus) return <p className="text-sm text-muted-foreground">Jeszcze nie uruchamiana.</p>
+  if (!job.lastStatus) return <p data-testid={`backup-status-${job.id}`} className="text-sm text-muted-foreground">Jeszcze nie uruchamiana.</p>
   return (
-    <p className="flex flex-wrap items-center gap-2 text-sm">
+    <p data-testid={`backup-status-${job.id}`} className="flex flex-wrap items-center gap-2 text-sm">
       {job.lastStatus === 'success' ? <StatusBadge tone="ok">Udana</StatusBadge> : <StatusBadge tone="error">Nieudana</StatusBadge>}
       <span className="text-muted-foreground">
         {formatRelative(job.lastRunAt)}
@@ -236,7 +250,12 @@ export default function Backups() {
         {shares.data && <NewBackupDialog shares={shares.data} nodes={nodes} onSave={(job) => createBackup(job).then(backups.reload)} />}
       </PageHeader>
 
-      <ErrorAlert error={error ?? backups.error} onClose={error ? () => setError(null) : undefined} className="mb-6" />
+      <ErrorAlert
+        error={error ?? backups.error}
+        onClose={error ? () => setError(null) : undefined}
+        className="mb-6"
+        testId="backups-error"
+      />
       {backups.loading && (
         <Loading className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <BackupCardSkeleton />
@@ -244,7 +263,7 @@ export default function Backups() {
         </Loading>
       )}
       {backups.data?.length === 0 && (
-        <Empty className="border">
+        <Empty data-testid="backups-empty" className="border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <ArchiveRestore />
@@ -257,7 +276,7 @@ export default function Backups() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {backups.data?.map((job) => (
-          <Card key={job.id}>
+          <Card key={job.id} data-testid={`backup-card-${job.id}`}>
             <CardHeader>
               <CardTitle className="truncate">{job.name}</CardTitle>
               <CardDescription>
@@ -269,17 +288,29 @@ export default function Backups() {
               <LastRun job={job} />
             </CardContent>
             <CardFooter className="gap-2">
-              <Button size="sm" onClick={() => run(() => runBackup(job.id))} disabled={job.running || !job.shareIds.length}>
+              <Button
+                size="sm"
+                data-testid={`backup-run-${job.id}`}
+                onClick={() => run(() => runBackup(job.id))}
+                disabled={job.running || !job.shareIds.length}
+              >
                 <Play /> Uruchom teraz
               </Button>
               <ConfirmDialog
                 trigger={
-                  <Button variant="ghost" size="sm" className="ml-auto text-destructive" disabled={job.running}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    data-testid={`backup-delete-${job.id}`}
+                    className="ml-auto text-destructive"
+                    disabled={job.running}
+                  >
                     <Trash2 /> Usuń
                   </Button>
                 }
                 title={`Usunąć kopię „${job.name}”?`}
                 description="Zadanie przestanie się wykonywać. Wcześniej zapisane kopie zostają na nośniku docelowym."
+                confirmTestId={`backup-delete-confirm-${job.id}`}
                 onConfirm={() => run(() => deleteBackup(job.id))}
               />
             </CardFooter>

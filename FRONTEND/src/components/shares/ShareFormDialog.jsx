@@ -8,14 +8,14 @@ import { Switch } from '@/components/ui/switch'
 
 const EMPTY = { name: '', description: '', smb: true, nfs: false }
 
-function ProtocolSwitch({ id, label, hint, checked, onChange }) {
+function ProtocolSwitch({ id, label, hint, checked, onChange, testId }) {
   return (
     <div className="flex items-start justify-between gap-4 rounded-lg border p-3">
       <div className="space-y-0.5">
         <Label htmlFor={id}>{label}</Label>
         <p className="text-xs text-muted-foreground">{hint}</p>
       </div>
-      <Switch id={id} checked={checked} onCheckedChange={onChange} />
+      <Switch id={id} data-testid={testId} checked={checked} onCheckedChange={onChange} />
     </div>
   )
 }
@@ -57,18 +57,19 @@ export default function ShareFormDialog({ share, trigger, onSave }) {
       <DialogContent className="sm:max-w-md">
         <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4">
           <DialogHeader>
-            <DialogTitle>{share ? `Edytuj udział ${share.name}` : 'Nowy udział'}</DialogTitle>
+            <DialogTitle data-testid="share-form-title">{share ? `Edytuj udział ${share.name}` : 'Nowy udział'}</DialogTitle>
             <DialogDescription>
               Udział to główny folder systemu plików. Dostęp do niego nadajesz osobno w „Uprawnieniach”.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor={`${id}-name`}>Nazwa</Label>
-            <Input id={`${id}-name`} value={form.name} onChange={(e) => set('name')(e.target.value)} maxLength={40} required autoFocus />
+            <Input data-testid="share-form-name" id={`${id}-name`} value={form.name} onChange={(e) => set('name')(e.target.value)} maxLength={40} required autoFocus />
           </div>
           <div className="space-y-2">
             <Label htmlFor={`${id}-description`}>Opis (opcjonalnie)</Label>
             <Input
+              data-testid="share-form-description"
               id={`${id}-description`}
               value={form.description}
               onChange={(e) => set('description')(e.target.value)}
@@ -76,8 +77,9 @@ export default function ShareFormDialog({ share, trigger, onSave }) {
               placeholder="np. Dokumenty działu kadr"
             />
           </div>
-          <ProtocolSwitch id={`${id}-smb`} label="SMB" hint="Dysk sieciowy w Windows i macOS" checked={form.smb} onChange={set('smb')} />
+          <ProtocolSwitch testId="share-form-smb" id={`${id}-smb`} label="SMB" hint="Dysk sieciowy w Windows i macOS" checked={form.smb} onChange={set('smb')} />
           <ProtocolSwitch
+            testId="share-form-nfs"
             id={`${id}-nfs`}
             label="NFS (v4)"
             hint="Montowanie w Linuksie — tylko wersja 4, starsze są wyłączone ze względów bezpieczeństwa"
@@ -86,10 +88,10 @@ export default function ShareFormDialog({ share, trigger, onSave }) {
           />
           <FormError>{error}</FormError>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+            <Button data-testid="share-form-cancel" type="button" variant="outline" onClick={() => setOpen(false)}>
               Anuluj
             </Button>
-            <Button type="submit" disabled={saving || !form.name.trim()}>
+            <Button data-testid="share-form-submit" type="submit" disabled={saving || !form.name.trim()}>
               {saving ? 'Zapisywanie…' : share ? 'Zapisz' : 'Utwórz udział'}
             </Button>
           </DialogFooter>

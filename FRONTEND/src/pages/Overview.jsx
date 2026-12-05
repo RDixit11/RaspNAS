@@ -20,9 +20,9 @@ import { listShares } from '@/services/shares'
 const ALERT_ICON = { error: CircleAlert, warning: TriangleAlert, info: Info }
 const LEVEL_TONE = { info: 'ok', warning: 'warning', error: 'error' }
 
-function StatCard({ icon: Icon, label, value, children, to }) {
+function StatCard({ icon: Icon, label, value, children, to, 'data-testid': testId }) {
   const body = (
-    <Card className="h-full transition-colors group-hover:bg-muted/40">
+    <Card data-testid={testId} className="h-full transition-colors group-hover:bg-muted/40">
       <CardHeader>
         <CardDescription className="flex items-center gap-2">
           <Icon className="size-4 text-primary" /> {label}
@@ -54,18 +54,18 @@ function Summary({ cluster, isAdmin }) {
   return (
     <>
       <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={Server} label="Węzły" value={`${nodes.online} / ${nodes.total}`} to={isAdmin ? '/wezly' : undefined}>
+        <StatCard data-testid="status-component" icon={Server} label="Węzły" value={`${nodes.online} / ${nodes.total}`} to={isAdmin ? '/wezly' : undefined}>
           <div className="flex flex-wrap gap-1.5" aria-label="Stan węzłów">
             {nodes.items.map((node) => (
               <span key={node.id} title={`${node.name}: ${node.online ? 'działa' : 'nie odpowiada'}`}>
-                <StatusDot tone={node.online ? 'ok' : 'off'} />
+                <StatusDot data-testid={`node-${node.id}`} tone={node.online ? 'ok' : 'off'} />
               </span>
             ))}
           </div>
           <p>{nodes.online === nodes.total ? 'Wszystkie działają' : `Nie odpowiada: ${nodes.total - nodes.online}`}</p>
         </StatCard>
 
-        <StatCard icon={HardDrive} label="Miejsce w puli" value={formatBytes(pool.usedBytes)}>
+        <StatCard data-testid="storage-component" icon={HardDrive} label="Miejsce w puli" value={formatBytes(pool.usedBytes)}>
           <UsageBar used={pool.usedBytes} capacity={pool.capacityBytes} />
           <p>
             z {formatBytes(pool.capacityBytes)}
@@ -73,17 +73,17 @@ function Summary({ cluster, isAdmin }) {
           </p>
         </StatCard>
 
-        <StatCard icon={FolderOpen} label="Twoje udziały" value={cluster.shares.accessible} to="/pliki">
+        <StatCard data-testid="shares-component" icon={FolderOpen} label="Twoje udziały" value={cluster.shares.accessible} to="/pliki">
           <p>{isAdmin ? 'Administrator ma dostęp do wszystkich' : `z ${cluster.shares.total} w systemie`}</p>
         </StatCard>
 
-        <StatCard icon={TriangleAlert} label="Alerty" value={alerts.length}>
+        <StatCard data-testid="alerts-component" icon={TriangleAlert} label="Alerty" value={alerts.length}>
           <div className="flex flex-wrap gap-1.5">
-            {counts.error > 0 && <StatusBadge tone="error">{plural(counts.error, ['błąd', 'błędy', 'błędów'])}</StatusBadge>}
+            {counts.error > 0 && <StatusBadge data-testid='error-info' tone="error">{plural(counts.error, ['błąd', 'błędy', 'błędów'])}</StatusBadge>}
             {counts.warning > 0 && (
-              <StatusBadge tone="warning">{plural(counts.warning, ['ostrzeżenie', 'ostrzeżenia', 'ostrzeżeń'])}</StatusBadge>
+              <StatusBadge data-testid='warning-info' tone="warning">{plural(counts.warning, ['ostrzeżenie', 'ostrzeżenia', 'ostrzeżeń'])}</StatusBadge>
             )}
-            {counts.info > 0 && <StatusBadge tone="info">{plural(counts.info, ['informacja', 'informacje', 'informacji'])}</StatusBadge>}
+            {counts.info > 0 && <StatusBadge data-testid='info' tone="info">{plural(counts.info, ['informacja', 'informacje', 'informacji'])}</StatusBadge>}
             {alerts.length === 0 && <p>Wszystko w porządku</p>}
           </div>
         </StatCard>
@@ -99,7 +99,7 @@ function Summary({ cluster, isAdmin }) {
             // gdzie to naprawić — tylko administrator ma dostęp do tych sekcji
             const link = isAdmin && { node: `/wezly/${alert.nodeId}`, disk: `/wezly/${alert.nodeId}`, join: '/wezly', backup: '/kopie' }[alert.kind]
             return (
-              <Alert key={index} variant={alert.level === 'error' ? 'destructive' : 'default'}>
+              <Alert key={index} data-testid={`alert-${index}`} variant={alert.level === 'error' ? 'destructive' : 'default'}>
                 <Icon className={alert.level === 'warning' ? 'text-amber-500' : alert.level === 'info' ? 'text-sky-500' : undefined} />
                 <AlertDescription className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <span>{alert.message}</span>
@@ -134,7 +134,7 @@ export default function Overview() {
       <Summary cluster={cluster} isAdmin={isAdmin} />
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card>
+        <Card data-testid="fast-access-component">
           <CardHeader>
             <CardTitle>Szybki dostęp</CardTitle>
             <CardDescription>Udziały, do których masz dostęp</CardDescription>
@@ -165,7 +165,7 @@ export default function Overview() {
             <ul className="-my-2 divide-y">
               {shares.data?.slice(0, 6).map((share) => (
                 <li key={share.id}>
-                  <Link to={`/pliki/${share.id}`} className="flex items-center gap-3 py-2.5 hover:text-primary pointer-coarse:py-3">
+                  <Link data-testid = {`folder-${share.id}`} to={`/pliki/${share.id}`} className="flex items-center gap-3 py-2.5 hover:text-primary pointer-coarse:py-3">
                     <FolderOpen className="size-4 shrink-0 text-primary" />
                     <span className="min-w-0 flex-1 truncate font-medium">{share.name}</span>
                     <span className="shrink-0 text-xs text-muted-foreground">{ACCESS[share.access]}</span>
@@ -177,7 +177,7 @@ export default function Overview() {
         </Card>
 
         {isAdmin && (
-          <Card>
+          <Card data-testid="recent-events-component">
             <CardHeader>
               <CardTitle>Ostatnie zdarzenia</CardTitle>
               <CardDescription>Z dziennika systemowego</CardDescription>

@@ -3,12 +3,12 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
-export default function PasswordInput(props) {
+export default function PasswordInput({ 'data-testid': dataTestId, ...props }) {
   const [visible, setVisible] = useState(false)
 
   return (
     <div className="relative">
-      <Input type={visible ? 'text' : 'password'} className="pr-9 pointer-coarse:pr-11" {...props} />
+      <Input data-testid={dataTestId} type={visible ? 'text' : 'password'} className="pr-9 pointer-coarse:pr-11" {...props} />
       <Button
         type="button"
         variant="ghost"
