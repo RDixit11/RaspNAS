@@ -1,4 +1,4 @@
-import { KeyRound, Lock, LockOpen, MoreHorizontal, Plus, Trash2, UserCog, UserRound } from 'lucide-react'
+import { KeyRound, LogOut, MoreHorizontal, Plus, Trash2, UserCog, UserRound } from 'lucide-react'
 import { useId, useState } from 'react'
 import ErrorAlert from '@/components/ErrorAlert'
 import FormError from '@/components/FormError'
@@ -27,11 +27,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/hooks/useAuth'
 import { useResource } from '@/hooks/useResource'
-import { formatRelative } from '@/lib/format'
 import { ROLE } from '@/lib/labels'
-import { plural } from '@/lib/plural'
 import { cn } from '@/lib/utils'
-import { createUser, deleteUser, listUsers, updateUser } from '@/services/users'
+import { createUser, deleteUser, kickUser, listUsers, updateUser } from '@/services/users'
 
 const SKELETON_NAMES = ['w-20', 'w-14', 'w-24', 'w-16']
 
@@ -39,6 +37,7 @@ function UserFormDialog({ open, onOpenChange, onSave }) {
   const id = useId()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [email, setEmail] = useState('')
   const [role, setRole] = useState('user')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -48,6 +47,7 @@ function UserFormDialog({ open, onOpenChange, onSave }) {
     if (!value) {
       setUsername('')
       setPassword('')
+      setEmail('')
       setRole('user')
       setError('')
     }
@@ -58,7 +58,7 @@ function UserFormDialog({ open, onOpenChange, onSave }) {
     setError('')
     setSaving(true)
     try {
-      await onSave({ username, password, role })
+      await onSave({ username, password, email: email.trim(), role })
       close(false)
     } catch (err) {
       setError(err.message)
@@ -77,13 +77,27 @@ function UserFormDialog({ open, onOpenChange, onSave }) {
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor={`${id}-username`}>Nazwa użytkownika</Label>
-            <Input data-testid="user-form-username" id={`${id}-username`} autoComplete="off" value={username} onChange={(e) => setUsername(e.target.value)} required autoFocus />
-            <p className="text-xs text-muted-foreground">3–32 znaki: litery, cyfry, kropka, myślnik, podkreślnik.</p>
+            <Input
+              data-testid="user-form-username"
+              id={`${id}-username`}
+              autoComplete="off"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              pattern="[a-z_][a-z0-9_\-]{0,31}"
+              title="Małe litery, cyfry, _ i -; zaczyna się literą"
+              required
+              autoFocus
+            />
+            <p className="text-xs text-muted-foreground">Małe litery bez polskich znaków, cyfry, „_” i „-”, do 32 znaków.</p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={`${id}-email`}>E-mail (opcjonalnie)</Label>
+            <Input data-testid="user-form-email" id={`${id}-email`} type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div className="space-y-2">
             <Label htmlFor={`${id}-password`}>Hasło początkowe</Label>
             <PasswordInput data-testid="user-form-password" id={`${id}-password`} autoComplete="new-password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required />
-            <p className="text-xs text-muted-foreground">Co najmniej 6 znaków. Użytkownik może je potem zmienić w swoim koncie.</p>
+            <p className="text-xs text-muted-foreground">Co najmniej 6 znaków.</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor={`${id}-role`}>Rola</Label>
@@ -93,7 +107,7 @@ function UserFormDialog({ open, onOpenChange, onSave }) {
               </SelectTrigger>
               <SelectContent position="popper">
                 <SelectItem data-testid="user-form-role-option-user" value="user">Użytkownik — dostęp do wybranych udziałów</SelectItem>
-                <SelectItem data-testid="user-form-role-option-admin" value="admin">Administrator — pełny dostęp</SelectItem>
+                <SelectItem data-testid="user-form-role-option-admin" value="admin">Administrator — zarządza kontami i udziałami</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -223,7 +237,7 @@ export default function Users() {
 
   return (
     <>
-      <PageHeader testId="users-header" title="Użytkownicy" description="Konta z dostępem do serwera. Administrator ma pełny dostęp, zwykły użytkownik — tylko do udziałów, które mu nadasz.">
+      <PageHeader testId="users-header" title="Użytkownicy" description="Konta z dostępem do serwera NAS. Każda zmiana wylogowuje pozostałych zalogowanych użytkowników.">
         <Button data-testid="user-create" onClick={() => setCreating(true)}>
           <Plus /> Nowy użytkownik
         </Button>
@@ -248,11 +262,9 @@ export default function Users() {
                         <span data-testid={`user-name-${user.id}`} className="truncate font-medium">{user.username}</span>
                         {isMe && <Badge data-testid={`user-self-${user.id}`} variant="outline">to Ty</Badge>}
                         <StatusBadge data-testid={`user-role-${user.id}`} tone={user.role === 'admin' ? 'info' : 'off'}>{ROLE[user.role]}</StatusBadge>
-                        {!user.active && <StatusBadge data-testid={`user-status-${user.id}`} tone="error">Zablokowane</StatusBadge>}
                       </p>
-                      <p className="text-xs text-muted-foreground">
-                        {user.lastLoginAt ? `Ostatnie logowanie ${formatRelative(user.lastLoginAt)}` : 'Jeszcze się nie logował(a)'} ·{' '}
-                        {user.role === 'admin' ? 'wszystkie udziały' : plural(user.shares, ['udział', 'udziały', 'udziałów'])}
+                      <p data-testid={`user-email-${user.id}`} className="truncate text-xs text-muted-foreground">
+                        {user.email || 'Brak adresu e-mail'}
                       </p>
                     </div>
                     <DropdownMenu>
@@ -273,26 +285,20 @@ export default function Users() {
                         <DropdownMenuItem data-testid={`user-password-open-${user.id}`} onSelect={() => setPasswordFor(user)}>
                           <KeyRound /> Ustaw nowe hasło
                         </DropdownMenuItem>
-                        {user.active ? (
-                          <DropdownMenuItem
-                            data-testid={`user-lock-${user.id}`}
-                            disabled={isMe}
-                            onSelect={() =>
-                              setConfirm({
-                                title: `Zablokować konto ${user.username}?`,
-                                description: 'Użytkownik zostanie wylogowany i nie zaloguje się, dopóki go nie odblokujesz.',
-                                label: 'Zablokuj',
-                                action: () => run(() => updateUser(user.id, { active: false })),
-                              })
-                            }
-                          >
-                            <Lock /> Zablokuj konto
-                          </DropdownMenuItem>
-                        ) : (
-                          <DropdownMenuItem data-testid={`user-unlock-${user.id}`} onSelect={() => run(() => updateUser(user.id, { active: true }))}>
-                            <LockOpen /> Odblokuj konto
-                          </DropdownMenuItem>
-                        )}
+                        <DropdownMenuItem
+                          data-testid={`user-kick-${user.id}`}
+                          disabled={isMe}
+                          onSelect={() =>
+                            setConfirm({
+                              title: `Wylogować ${user.username}?`,
+                              description: 'Wszystkie sesje tego konta zostaną zakończone. Można się potem zalogować ponownie.',
+                              label: 'Wyloguj',
+                              action: () => run(() => kickUser(user.id)),
+                            })
+                          }
+                        >
+                          <LogOut /> Wyloguj ze wszystkich urządzeń
+                        </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                           data-testid={`user-delete-${user.id}`}
@@ -301,7 +307,7 @@ export default function Users() {
                           onSelect={() =>
                             setConfirm({
                               title: `Usunąć konto ${user.username}?`,
-                              description: 'Konto i jego uprawnienia do udziałów zostaną usunięte. Pliki w udziałach zostają.',
+                              description: 'Konto zostanie usunięte z serwera NAS i z Samby. Pliki w udziałach zostają.',
                               label: 'Usuń konto',
                               action: () => run(() => deleteUser(user.id)),
                             })
