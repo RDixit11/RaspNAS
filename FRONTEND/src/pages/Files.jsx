@@ -4,19 +4,20 @@ import ErrorAlert from '@/components/ErrorAlert'
 import Loading from '@/components/Loading'
 import PageHeader from '@/components/PageHeader'
 import StatusBadge from '@/components/StatusBadge'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useResource } from '@/hooks/useResource'
 import { formatBytes } from '@/lib/format'
-import { listShares } from '@/services/shares'
+import { shareUrl } from '@/lib/paths'
+import { treeSize } from '@/lib/tree'
+import { getMyShares } from '@/services/storage'
 
 function ShareCardSkeleton() {
   return (
     <Card>
       <CardHeader>
         <Skeleton className="h-5 w-32" />
-        <Skeleton className="h-4 w-48 max-w-full" />
         <CardAction>
           <Skeleton className="h-5 w-16 rounded-full" />
         </CardAction>
@@ -29,11 +30,11 @@ function ShareCardSkeleton() {
 }
 
 export default function Files() {
-  const { data: shares, error, loading } = useResource(listShares)
+  const { data: shares, error, loading } = useResource(getMyShares)
 
   return (
     <>
-      <PageHeader title="Pliki" description="Udziały, do których masz dostęp. Każdy z nich to folder w jednym systemie plików wszystkich węzłów." />
+      <PageHeader title="Pliki" description="Udziały, do których masz dostęp." />
       <ErrorAlert error={error} />
       {loading && (
         <Loading data-testid="files-loading" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -56,8 +57,8 @@ export default function Files() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {shares?.map((share) => (
           <Link
-            key={share.id}
-            to={`/pliki/${share.id}`}
+            key={share.name}
+            to={shareUrl(share.name)}
             className="group rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             <Card className="h-full transition-colors group-hover:bg-muted/40">
@@ -66,7 +67,6 @@ export default function Files() {
                   <FolderOpen className="size-4 shrink-0 text-primary" />
                   <span className="truncate">{share.name}</span>
                 </CardTitle>
-                <CardDescription className="line-clamp-2">{share.description || 'Bez opisu'}</CardDescription>
                 <CardAction>
                   {share.access === 'write' ? (
                     <StatusBadge tone="ok">
@@ -77,11 +77,7 @@ export default function Files() {
                   )}
                 </CardAction>
               </CardHeader>
-              <CardContent className="text-sm text-muted-foreground">
-                {formatBytes(share.usedBytes)}
-                {[share.smb && 'SMB', share.nfs && 'NFS'].filter(Boolean).length > 0 &&
-                  ` · ${[share.smb && 'SMB', share.nfs && 'NFS'].filter(Boolean).join(', ')}`}
-              </CardContent>
+              <CardContent className="text-sm text-muted-foreground">{formatBytes(treeSize(share.contents))}</CardContent>
             </Card>
           </Link>
         ))}

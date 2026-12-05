@@ -30,7 +30,7 @@ export default function SharePaths({ share }) {
 export function SharePathsSkeleton() {
   return (
     <div className="space-y-1.5">
-      {['smb', 'nfs'].map((protocol) => (
+      {['smb'].map((protocol) => (
         <div key={protocol} className="flex items-center gap-2">
           <Skeleton className="h-4 w-10 shrink-0" />
           <Skeleton className="h-8 flex-1 pointer-coarse:h-10" />

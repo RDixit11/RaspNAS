@@ -18,3 +18,12 @@ export function fileKind(name = '') {
 export const fileIcon = (name) => ICONS[fileKind(name)]
 
 export const joinPath = (folder, name) => `${folder === '/' ? '' : folder}/${name}`
+
+export function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}

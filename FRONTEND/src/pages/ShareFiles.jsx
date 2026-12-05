@@ -11,7 +11,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useResource } from '@/hooks/useResource'
 import { formatBytes } from '@/lib/format'
 import { ACCESS } from '@/lib/labels'
-import { listShares } from '@/services/shares'
+import { smbPath } from '@/lib/paths'
+import { treeSize } from '@/lib/tree'
+import { getMyShares } from '@/services/storage'
 
 function BackLink() {
   return (
@@ -50,9 +52,9 @@ function ShareSkeleton() {
 }
 
 export default function ShareFiles() {
-  const { shareId } = useParams()
-  const shares = useResource(listShares)
-  const share = shares.data?.find((item) => item.id === shareId)
+  const { shareName } = useParams()
+  const shares = useResource(getMyShares)
+  const share = shares.data?.find((item) => item.name === shareName)
 
   if (shares.loading) {
     return (
@@ -95,11 +97,11 @@ export default function ShareFiles() {
           <CardHeader>
             <CardTitle>Podłączenie w systemie</CardTitle>
             <CardDescription>
-              Udział możesz dodać jako dysk sieciowy — zajmuje teraz {formatBytes(share.usedBytes)}.
+              Udział możesz dodać jako dysk sieciowy — zajmuje teraz {formatBytes(treeSize(share.contents))}.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <SharePaths share={share} />
+            <SharePaths share={{ smbPath: smbPath(share.name) }} />
           </CardContent>
         </Card>
       </div>
