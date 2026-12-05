@@ -75,6 +75,7 @@ function FolderPicker({ shareId, rootName, entry, onMove, onCancel }) {
               <li key={folder}>
                 <button
                   type="button"
+                  data-testid={`move-destination-${folder}`}
                   disabled={!allowed}
                   aria-pressed={selected === folder}
                   onClick={() => setSelected(folder)}
@@ -99,7 +100,7 @@ function FolderPicker({ shareId, rootName, entry, onMove, onCancel }) {
         <Button type="button" variant="outline" onClick={onCancel}>
           Anuluj
         </Button>
-        <Button type="button" onClick={submit} disabled={!selected || moving}>
+        <Button data-testid="move-submit" type="button" onClick={submit} disabled={!selected || moving}>
           {moving ? 'Przenoszenie…' : 'Przenieś tutaj'}
         </Button>
       </DialogFooter>

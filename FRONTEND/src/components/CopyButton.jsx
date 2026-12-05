@@ -19,7 +19,7 @@ async function copyText(text) {
   }
 }
 
-export default function CopyButton({ text, label = 'Kopiuj' }) {
+export default function CopyButton({ text, label = 'Kopiuj', testId }) {
   const [copied, setCopied] = useState(false)
 
   const handleClick = async () => {
@@ -30,7 +30,15 @@ export default function CopyButton({ text, label = 'Kopiuj' }) {
   }
 
   return (
-    <Button type="button" variant="ghost" size="icon-xs" onClick={handleClick} aria-label={label} title={copied ? 'Skopiowano' : label}>
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-xs"
+      onClick={handleClick}
+      aria-label={label}
+      data-testid={testId}
+      title={copied ? 'Skopiowano' : label}
+    >
       {copied ? <Check className="text-emerald-600 dark:text-emerald-400" /> : <Copy />}
     </Button>
   )

@@ -36,7 +36,7 @@ export default function Files() {
       <PageHeader title="Pliki" description="Udziały, do których masz dostęp. Każdy z nich to folder w jednym systemie plików wszystkich węzłów." />
       <ErrorAlert error={error} />
       {loading && (
-        <Loading className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Loading data-testid="files-loading" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }, (_, index) => (
             <ShareCardSkeleton key={index} />
           ))}

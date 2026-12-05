@@ -58,10 +58,10 @@ export default function Shares() {
 
   return (
     <>
-      <PageHeader title="Udziały" description="Główne foldery systemu plików z uprawnieniami użytkowników.">
+      <PageHeader testId="shares-header" title="Udziały" description="Główne foldery systemu plików z uprawnieniami użytkowników.">
         <ShareFormDialog
           trigger={
-            <Button>
+            <Button data-testid="share-create">
               <Plus /> Nowy udział
             </Button>
           }
@@ -69,9 +69,9 @@ export default function Shares() {
         />
       </PageHeader>
 
-      <ErrorAlert error={error ?? shares.error} onClose={error ? () => setError(null) : undefined} className="mb-6" />
+      <ErrorAlert testId="shares-error" error={error ?? shares.error} onClose={error ? () => setError(null) : undefined} className="mb-6" />
       {shares.loading && (
-        <Loading className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Loading data-testid="shares-loading" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {Array.from({ length: 4 }, (_, index) => (
             <ShareCardSkeleton key={index} />
           ))}
@@ -82,17 +82,21 @@ export default function Shares() {
         {shares.data?.map((share) => {
           const granted = Object.keys(share.permissions ?? {}).length
           return (
-            <Card key={share.id}>
+            <Card key={share.id} data-testid={`share-card-${share.id}`}>
               <CardHeader>
                 <CardTitle className="flex min-w-0 flex-wrap items-center gap-2">
                   <FolderOpen className="size-4 shrink-0 text-primary" />
-                  <Link to={`/pliki/${share.id}`} className="-my-1 min-w-0 truncate py-1 hover:underline pointer-coarse:-my-2 pointer-coarse:py-2">
+                  <Link
+                    data-testid={`share-link-${share.id}`}
+                    to={`/pliki/${share.id}`}
+                    className="-my-1 min-w-0 truncate py-1 hover:underline pointer-coarse:-my-2 pointer-coarse:py-2"
+                  >
                     {share.name}
                   </Link>
-                  {share.smb && <Badge variant="outline">SMB</Badge>}
-                  {share.nfs && <Badge variant="outline">NFS</Badge>}
+                  {share.smb && <Badge data-testid={`share-smb-${share.id}`} variant="outline">SMB</Badge>}
+                  {share.nfs && <Badge data-testid={`share-nfs-${share.id}`} variant="outline">NFS</Badge>}
                 </CardTitle>
-                <CardDescription>
+                <CardDescription data-testid={`share-description-${share.id}`}>
                   {share.description || 'Bez opisu'} · {formatBytes(share.usedBytes)} ·{' '}
                   {granted ? `dostęp: ${plural(granted, ['użytkownik', 'użytkowników', 'użytkowników'])}` : 'tylko administratorzy'}
                 </CardDescription>
@@ -105,7 +109,7 @@ export default function Shares() {
                 <ShareFormDialog
                   share={share}
                   trigger={
-                    <Button variant="outline" size="sm">
+                    <Button data-testid={`share-edit-${share.id}`} variant="outline" size="sm">
                       <Pencil /> Edytuj
                     </Button>
                   }
@@ -113,12 +117,13 @@ export default function Shares() {
                 />
                 <ConfirmDialog
                   trigger={
-                    <Button variant="ghost" size="sm" className="ml-auto text-destructive">
+                    <Button data-testid={`share-delete-${share.id}`} variant="ghost" size="sm" className="ml-auto text-destructive">
                       <Trash2 /> Usuń
                     </Button>
                   }
                   title={`Usunąć udział ${share.name}?`}
                   description={`Wszystkie pliki udziału (${formatBytes(share.usedBytes)}) zostaną trwale usunięte ze wszystkich węzłów.`}
+                  confirmTestId={`share-delete-confirm-${share.id}`}
                   onConfirm={() => remove(share)}
                 />
               </CardFooter>
