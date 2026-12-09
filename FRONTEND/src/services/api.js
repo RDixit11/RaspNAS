@@ -13,10 +13,26 @@ export function setUnauthorizedHandler(handler) {
   onUnauthorized = handler
 }
 
+const MESSAGES = {
+  'Invalid username or password': 'Nieprawidłowa nazwa użytkownika lub hasło.',
+  'Administrator access required': 'Ta operacja wymaga uprawnień administratora.',
+  'Write access denied': 'Nie masz prawa zapisu w tym udziale.',
+  'View access denied': 'Nie masz dostępu do tego udziału.',
+  'Share not found': 'Nie znaleziono udziału.',
+  'File not found': 'Nie znaleziono pliku.',
+  'Invalid path': 'Niepoprawna ścieżka.',
+  'User not found': 'Nie znaleziono użytkownika.',
+  'Username already exists': 'Ta nazwa użytkownika jest już zajęta.',
+  'Token has expired': 'Sesja wygasła — zaloguj się ponownie.',
+  'Token has been revoked': 'Sesja została zakończona — zaloguj się ponownie.',
+}
+
+const SESSION_ENDED = new Set([401, 422])
+
 function messageFrom(status, data) {
-  if (typeof data?.detail === 'string') return data.detail
-  if (Array.isArray(data?.detail)) return 'Niepoprawne dane w formularzu.'
-  if (status >= 500) return 'Koordynator nie odpowiada — czy backend jest uruchomiony?'
+  const text = data?.error ?? data?.msg
+  if (typeof text === 'string') return MESSAGES[text] ?? text
+  if (status >= 500) return 'Serwer NAS nie odpowiada — czy backend jest uruchomiony?'
   return `Błąd serwera (${status}).`
 }
 
@@ -28,7 +44,7 @@ async function errorMessage(response) {
   }
 }
 
-export async function api(path, { body, headers, ...options } = {}) {
+async function send(path, { body, headers, ...options } = {}) {
   const isForm = body instanceof FormData
   let response
   try {
@@ -38,12 +54,22 @@ export async function api(path, { body, headers, ...options } = {}) {
       body: body !== undefined && !isForm ? JSON.stringify(body) : body,
     })
   } catch {
-    throw new ApiError('Brak połączenia z koordynatorem.', 0)
+    throw new ApiError('Brak połączenia z serwerem NAS.', 0)
   }
 
-  if (response.status === 401 && !path.startsWith('/auth/')) onUnauthorized?.()
+  if (SESSION_ENDED.has(response.status) && !path.startsWith('/auth/')) onUnauthorized?.()
   if (!response.ok) throw new ApiError(await errorMessage(response), response.status)
+  return response
+}
+
+export async function api(path, options) {
+  const response = await send(path, options)
   return response.status === 204 ? null : response.json()
+}
+
+export async function apiBlob(path, body) {
+  const response = await send(path, { method: 'POST', body })
+  return response.blob()
 }
 
 // Wysyłanie z postępem (fetch go nie raportuje) — onProgress(wysłane bajty, wszystkie bajty)
@@ -53,14 +79,12 @@ export function apiUpload(path, form, onProgress) {
     request.open('POST', `/api${path}`)
     request.responseType = 'json'
     request.upload.onprogress = (event) => event.lengthComputable && onProgress?.(event.loaded, event.total)
-    request.onerror = () => reject(new ApiError('Brak połączenia z koordynatorem.', 0))
+    request.onerror = () => reject(new ApiError('Brak połączenia z serwerem NAS.', 0))
     request.onload = () => {
-      if (request.status === 401) onUnauthorized?.()
+      if (SESSION_ENDED.has(request.status)) onUnauthorized?.()
       if (request.status >= 200 && request.status < 300) resolve(request.response)
       else reject(new ApiError(messageFrom(request.status, request.response), request.status))
     }
     request.send(form)
   })
 }
-
-export const query = (params) => new URLSearchParams(params).toString()

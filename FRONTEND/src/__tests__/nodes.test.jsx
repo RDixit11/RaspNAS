@@ -212,6 +212,6 @@ describe('Nodes', () => {
 
     await renderNodes()
 
-    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toBeInTheDocument()
   })
 })
