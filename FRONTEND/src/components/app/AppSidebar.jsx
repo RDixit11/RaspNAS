@@ -1,15 +1,4 @@
-import {
-  ArchiveRestore,
-  ChevronsUpDown,
-  CircleUser,
-  FolderOpen,
-  FolderTree,
-  LayoutDashboard,
-  LogOut,
-  ScrollText,
-  Server,
-  Users,
-} from 'lucide-react'
+import { ChevronsUpDown, CircleUser, FolderOpen, FolderTree, LayoutDashboard, LogOut, Users, UsersRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import Logo from '@/components/Logo'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -22,13 +11,11 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
 import { useAuth } from '@/hooks/useAuth'
-import { useCluster } from '@/hooks/useCluster'
 import { ROLE } from '@/lib/labels'
 
 const MAIN = [
@@ -37,23 +24,18 @@ const MAIN = [
 ]
 
 const ADMIN = [
-  { to: '/wezly', label: 'Węzły', icon: Server, badge: 'nodes' },
   { to: '/udzialy', label: 'Udziały', icon: FolderTree },
+  { to: '/grupy', label: 'Grupy', icon: UsersRound },
   { to: '/uzytkownicy', label: 'Użytkownicy', icon: Users },
-  { to: '/kopie', label: 'Kopie zapasowe', icon: ArchiveRestore },
-  { to: '/dziennik', label: 'Dziennik zdarzeń', icon: ScrollText },
 ]
 
 function NavItems({ items }) {
   const { pathname } = useLocation()
   const { setOpenMobile } = useSidebar()
-  const { data: cluster } = useCluster()
-  // liczba niedziałających węzłów jako licznik przy „Węzły”
-  const offline = cluster ? cluster.nodes.total - cluster.nodes.online : 0
 
   return (
     <SidebarMenu>
-      {items.map(({ to, label, icon: Icon, exact, badge }) => (
+      {items.map(({ to, label, icon: Icon, exact }) => (
         <SidebarMenuItem key={to}>
           <SidebarMenuButton
             asChild
@@ -65,11 +47,6 @@ function NavItems({ items }) {
               <span>{label}</span>
             </Link>
           </SidebarMenuButton>
-          {badge === 'nodes' && offline > 0 && (
-            <SidebarMenuBadge className="bg-red-500/15 text-red-700 dark:text-red-300" title="Węzły, które nie odpowiadają">
-              {offline}
-            </SidebarMenuBadge>
-          )}
         </SidebarMenuItem>
       ))}
     </SidebarMenu>
@@ -112,17 +89,14 @@ function UserMenu() {
 
 export default function AppSidebar() {
   const { isAdmin } = useAuth()
-  const { data: cluster } = useCluster()
 
   return (
     <Sidebar>
       <SidebarHeader className="gap-1 px-3 py-3">
         <Logo className="text-base" />
-        {cluster && (
-          <p className="truncate pl-10 text-xs text-muted-foreground" title="Koordynator, z którym jesteś połączony">
-            {cluster.coordinator.name} · {cluster.coordinator.ip}
-          </p>
-        )}
+        <p className="truncate pl-10 text-xs text-muted-foreground" title="Serwer, z którym jesteś połączony">
+          {window.location.hostname}
+        </p>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>

@@ -11,12 +11,9 @@ const AppLayout = lazy(() => import('@/layouts/AppLayout'))
 const Overview = lazy(() => import('@/pages/Overview'))
 const Files = lazy(() => import('@/pages/Files'))
 const ShareFiles = lazy(() => import('@/pages/ShareFiles'))
-const Nodes = lazy(() => import('@/pages/admin/Nodes'))
-const NodeDetail = lazy(() => import('@/pages/admin/NodeDetail'))
 const Shares = lazy(() => import('@/pages/admin/Shares'))
+const Groups = lazy(() => import('@/pages/admin/Groups'))
 const Users = lazy(() => import('@/pages/admin/Users'))
-const Backups = lazy(() => import('@/pages/admin/Backups'))
-const Logs = lazy(() => import('@/pages/admin/Logs'))
 const Account = lazy(() => import('@/pages/Account'))
 
 function PageLoader() {
@@ -35,15 +32,12 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<Overview />} />
             <Route path="/pliki" element={<Files />} />
-            <Route path="/pliki/:shareId" element={<ShareFiles />} />
+            <Route path="/pliki/:shareName" element={<ShareFiles />} />
             <Route path="/konto" element={<Account />} />
             <Route element={<AdminRoute />}>
-              <Route path="/wezly" element={<Nodes />} />
-              <Route path="/wezly/:nodeId" element={<NodeDetail />} />
               <Route path="/udzialy" element={<Shares />} />
+              <Route path="/grupy" element={<Groups />} />
               <Route path="/uzytkownicy" element={<Users />} />
-              <Route path="/kopie" element={<Backups />} />
-              <Route path="/dziennik" element={<Logs />} />
             </Route>
           </Route>
         </Route>

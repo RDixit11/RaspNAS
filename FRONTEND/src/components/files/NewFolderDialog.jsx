@@ -53,7 +53,7 @@ export default function NewFolderDialog({ onCreate }) {
         <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4">
           <DialogHeader>
             <DialogTitle>Nowy folder</DialogTitle>
-            <DialogDescription>Folder pojawi się na wszystkich węzłach NAS.</DialogDescription>
+            <DialogDescription>Folder powstanie w bieżącym katalogu.</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="folder-name">Nazwa</Label>

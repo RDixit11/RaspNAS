@@ -1,5 +1,6 @@
 """Uruchomienie: uvicorn app.main:create_app --factory --reload"""
 
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -35,6 +36,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.store = store
     app.state.storage = PoolStorage(settings.nodes_dir)
+
+    if settings.response_delay_s:
+        # Tylko mock (tymczasowe): odpowiedź czeka chwilę już po obsłudze żądania — w panelu widać skeletony,
+        # a przy wysyłaniu plików pasek dochodzi do końca bez zatrzymywania się
+        @app.middleware("http")
+        async def response_delay(request: Request, call_next):
+            response = await call_next(request)
+            await asyncio.sleep(settings.response_delay_s)
+            return response
 
     for module in (auth, account, nodes, shares, files, users, logs, backups):
         app.include_router(module.router, prefix="/api")

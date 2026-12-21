@@ -1,20 +1,5 @@
 // Polskie nazwy stanów zwracanych przez API
 
-export const NODE_STATUS = {
-  online: { label: 'Działa', tone: 'ok' },
-  degraded: { label: 'Wymaga uwagi', tone: 'warning' },
-  offline: { label: 'Nie odpowiada', tone: 'off' },
-}
-
-export const DISK_STATE = {
-  ok: { label: 'Sprawny', tone: 'ok' },
-  warning: { label: 'Ostrzeżenie', tone: 'warning' },
-  failed: { label: 'Awaria', tone: 'error' },
-  new: { label: 'Nowy dysk', tone: 'info' },
-  formatting: { label: 'Formatowanie', tone: 'info' },
-  empty: { label: 'Pusta kieszeń', tone: 'off' },
-}
-
 export const ACCESS = {
   write: 'Odczyt i zapis',
   read: 'Tylko odczyt',
@@ -23,22 +8,6 @@ export const ACCESS = {
 export const ROLE = {
   admin: 'Administrator',
   user: 'Użytkownik',
-}
-
-export const LOG_LEVEL = {
-  info: 'Informacja',
-  warning: 'Ostrzeżenie',
-  error: 'Błąd',
-}
-
-export const LOG_CATEGORY = {
-  auth: 'Logowanie',
-  files: 'Pliki',
-  nodes: 'Węzły',
-  shares: 'Udziały',
-  users: 'Użytkownicy',
-  backup: 'Kopie zapasowe',
-  system: 'System',
 }
 
 // klasy kolorów dla „tonów” stanu — kropki i plakietki w obu motywach

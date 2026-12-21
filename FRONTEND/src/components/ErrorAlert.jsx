@@ -8,9 +8,8 @@ const TITLES = {
   0: 'Brak połączenia z serwerem',
   403: 'Brak dostępu',
   404: 'Nie znaleziono',
-  503: 'Węzeł niedostępny',
+  503: 'Serwer niedostępny',
   504: 'Brak odpowiedzi',
-  507: 'Brak miejsca',
 }
 
 export default function ErrorAlert({ error, title, onClose, className, testId }) {

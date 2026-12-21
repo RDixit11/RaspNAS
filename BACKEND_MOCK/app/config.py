@@ -32,6 +32,8 @@ class Settings:
     # Tylko mock: ile trwa formatowanie dysku i kopia zapasowa (sekundy)
     format_duration_s: float = 12.0
     backup_duration_s: float = 15.0
+    # Tylko mock (tymczasowe): opóźnienie każdej odpowiedzi API, żeby w panelu było widać skeletony — 0 wyłącza
+    response_delay_s: float = 0.5
 
     @property
     def db_path(self) -> Path:
@@ -52,4 +54,5 @@ class Settings:
             simulated_latency_s=_env_float("SIMULATED_LATENCY", 0.8),
             format_duration_s=_env_float("FORMAT_DURATION", 12.0),
             backup_duration_s=_env_float("BACKUP_DURATION", 15.0),
+            response_delay_s=_env_float("RESPONSE_DELAY", 0.5),
         )

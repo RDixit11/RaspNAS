@@ -4,21 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
 
-const EMPTY = { name: '', description: '', smb: true, nfs: false }
-
-function ProtocolSwitch({ id, label, hint, checked, onChange, testId }) {
-  return (
-    <div className="flex items-start justify-between gap-4 rounded-lg border p-3">
-      <div className="space-y-0.5">
-        <Label htmlFor={id}>{label}</Label>
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      </div>
-      <Switch id={id} data-testid={testId} checked={checked} onCheckedChange={onChange} />
-    </div>
-  )
-}
+const EMPTY = { name: '', directory: '', description: '' }
 
 // Tworzenie albo edycja udziału — `share` podany = edycja
 export default function ShareFormDialog({ share, trigger, onSave }) {
@@ -32,7 +19,7 @@ export default function ShareFormDialog({ share, trigger, onSave }) {
   const handleOpenChange = (value) => {
     setOpen(value)
     if (value) {
-      setForm(share ? { name: share.name, description: share.description, smb: share.smb, nfs: share.nfs } : EMPTY)
+      setForm(share ? { name: share.name, directory: '', description: share.config.comment ?? '' } : EMPTY)
       setError('')
     }
   }
@@ -42,7 +29,7 @@ export default function ShareFormDialog({ share, trigger, onSave }) {
     setError('')
     setSaving(true)
     try {
-      await onSave(form)
+      await onSave({ name: form.name.trim(), directory: form.directory.trim(), description: form.description.trim() })
       setOpen(false)
     } catch (err) {
       setError(err.message)
@@ -59,13 +46,40 @@ export default function ShareFormDialog({ share, trigger, onSave }) {
           <DialogHeader>
             <DialogTitle data-testid="share-form-title">{share ? `Edytuj udział ${share.name}` : 'Nowy udział'}</DialogTitle>
             <DialogDescription>
-              Udział to główny folder systemu plików. Dostęp do niego nadajesz osobno w „Uprawnieniach”.
+              Udział to folder na serwerze udostępniony przez Sambę. Kto ma do niego dostęp, ustawisz w „Uprawnieniach”.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor={`${id}-name`}>Nazwa</Label>
-            <Input data-testid="share-form-name" id={`${id}-name`} value={form.name} onChange={(e) => set('name')(e.target.value)} maxLength={40} required autoFocus />
+            <Input
+              data-testid="share-form-name"
+              id={`${id}-name`}
+              value={form.name}
+              onChange={(e) => set('name')(e.target.value)}
+              pattern="[A-Za-z0-9_\-]{1,40}"
+              title="Litery bez polskich znaków, cyfry, _ i -"
+              disabled={Boolean(share)}
+              required
+              autoFocus={!share}
+            />
+            <p className="text-xs text-muted-foreground">
+              {share ? 'Nazwy udziału nie można zmienić.' : 'Litery bez polskich znaków, cyfry, „_” i „-”, do 40 znaków.'}
+            </p>
           </div>
+          {!share && (
+            <div className="space-y-2">
+              <Label htmlFor={`${id}-directory`}>Katalog (opcjonalnie)</Label>
+              <Input
+                data-testid="share-form-directory"
+                id={`${id}-directory`}
+                value={form.directory}
+                onChange={(e) => set('directory')(e.target.value)}
+                pattern="[A-Za-z0-9_\-]{1,40}"
+                title="Litery bez polskich znaków, cyfry, _ i -"
+                placeholder="Domyślnie taki jak nazwa"
+              />
+            </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor={`${id}-description`}>Opis (opcjonalnie)</Label>
             <Input
@@ -75,17 +89,10 @@ export default function ShareFormDialog({ share, trigger, onSave }) {
               onChange={(e) => set('description')(e.target.value)}
               maxLength={120}
               placeholder="np. Dokumenty działu kadr"
+              autoFocus={Boolean(share)}
             />
           </div>
-          <ProtocolSwitch testId="share-form-smb" id={`${id}-smb`} label="SMB" hint="Dysk sieciowy w Windows i macOS" checked={form.smb} onChange={set('smb')} />
-          <ProtocolSwitch
-            testId="share-form-nfs"
-            id={`${id}-nfs`}
-            label="NFS (v4)"
-            hint="Montowanie w Linuksie — tylko wersja 4, starsze są wyłączone ze względów bezpieczeństwa"
-            checked={form.nfs}
-            onChange={set('nfs')}
-          />
+          {!share && <p className="text-sm text-muted-foreground">Nowy udział widzi każdy zalogowany użytkownik, dopóki nie ustawisz uprawnień.</p>}
           <FormError>{error}</FormError>
           <DialogFooter>
             <Button data-testid="share-form-cancel" type="button" variant="outline" onClick={() => setOpen(false)}>

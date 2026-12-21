@@ -4,13 +4,17 @@ import { useCallback, useEffect, useState } from 'react'
 // w trakcie odświeżania widać poprzednie dane, bez migania. `interval` może być funkcją danych,
 // np. częściej, gdy trwa jakaś operacja.
 export function useResource(loader, deps = [], { interval } = {}) {
-  const [state, setState] = useState({ data: undefined, error: null, loading: true })
+  const [state, setState] = useState({ data: undefined, error: null, loading: true, deps })
   const [version, setVersion] = useState(0)
+
+  if (deps.length !== state.deps.length || deps.some((dep, index) => !Object.is(dep, state.deps[index]))) {
+    setState({ ...state, error: null, loading: true, deps })
+  }
 
   useEffect(() => {
     let cancelled = false
     loader()
-      .then((data) => !cancelled && setState({ data, error: null, loading: false }))
+      .then((data) => !cancelled && setState((previous) => ({ ...previous, data, error: null, loading: false })))
       .catch((error) => !cancelled && setState((previous) => ({ ...previous, error, loading: false })))
     return () => {
       cancelled = true
@@ -25,6 +29,9 @@ export function useResource(loader, deps = [], { interval } = {}) {
     return () => clearInterval(timer)
   }, [every])
 
-  const reload = useCallback(() => setVersion((value) => value + 1), [])
-  return { ...state, reload }
+  const reload = useCallback(() => {
+    setState((previous) => (previous.data === undefined ? { ...previous, error: null, loading: true } : previous))
+    setVersion((value) => value + 1)
+  }, [])
+  return { data: state.data, error: state.error, loading: state.loading, reload }
 }
