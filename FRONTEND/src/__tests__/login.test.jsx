@@ -1,10 +1,16 @@
 import { fireEvent, render, screen, waitFor } from 'test-utils'
+import { useLocation } from 'react-router-dom'
 import Login from '@/pages/Login'
 import { useAuth } from '@/hooks/useAuth'
 
 jest.mock('@/hooks/useAuth', () => ({
   useAuth: jest.fn(),
 }))
+
+function CurrentRoute() {
+  const { pathname } = useLocation()
+  return <span data-testid="current-route">{pathname}</span>
+}
 
 describe('Login', () => {
   const login = jest.fn()
@@ -14,9 +20,9 @@ describe('Login', () => {
     useAuth.mockReturnValue({ user: null, login })
   })
 
-  it('renders the login form', async () => {
+  it('renders the login form', () => {
     render(<Login />)
-    
+
     expect(screen.getByRole('link')).toBeInTheDocument()
     expect(screen.getByLabelText('Nazwa użytkownika')).toBeInTheDocument()
     expect(screen.getByLabelText('Hasło')).toBeInTheDocument()
@@ -24,7 +30,13 @@ describe('Login', () => {
   })
 
   it('submits the correct username and password', async () => {
-    render(<Login />)
+    render(
+      <>
+        <Login />
+        <CurrentRoute />
+      </>,
+      { route: '/login' },
+    )
 
     fireEvent.change(screen.getByLabelText('Nazwa użytkownika'), { target: { value: 'admin' } })
     fireEvent.change(screen.getByLabelText('Hasło'), { target: { value: 'correctpassword' } })
@@ -32,21 +44,29 @@ describe('Login', () => {
 
     await waitFor(() => {
       expect(login).toHaveBeenCalledWith({ username: 'admin', password: 'correctpassword' })
+      expect(screen.getByTestId('current-route')).toHaveTextContent('/')
     })
   })
 
   it('shows an authentication error', async () => {
-    login.mockRejectedValue(new Error('Nieprawidłowa nazwa użytkownika lub hasło.'))
-    render(<Login />)
+    login.mockRejectedValueOnce(new Error('Nieprawidłowa nazwa użytkownika lub hasło.'))
+    render(
+      <>
+        <Login />
+        <CurrentRoute />
+      </>,
+      { route: '/login' },
+    )
 
     fireEvent.change(screen.getByLabelText('Nazwa użytkownika'), { target: { value: 'admin' } })
     fireEvent.change(screen.getByLabelText('Hasło'), { target: { value: 'wrongpass' } })
     fireEvent.click(screen.getByRole('button', { name: 'Zaloguj' }))
 
-    expect(await screen.findByText('Nieprawidłowa nazwa użytkownika lub hasło.')).toBeTruthy()
+    expect(await screen.findByText('Nieprawidłowa nazwa użytkownika lub hasło.')).toBeInTheDocument()
+    expect(screen.getByTestId('current-route')).toHaveTextContent('/login')
   })
-  
-  it('shows the provided password when button is clicked', async () => {
+
+  it('shows the provided password when button is clicked', () => {
     render(<Login />)
 
     const passwordInput = screen.getByLabelText('Hasło')
@@ -60,13 +80,19 @@ describe('Login', () => {
   })
 
   it('returns to the / route when the logo is clicked', async () => {
-    render(<Login />)
-    
+    render(
+      <>
+        <Login />
+        <CurrentRoute />
+      </>,
+      { route: '/login' },
+    )
+
     const logoLink = screen.getByRole('link')
     fireEvent.click(logoLink)
 
     await waitFor(() => {
-        expect(window.location.pathname).toBe('/')
+      expect(screen.getByTestId('current-route')).toHaveTextContent('/')
     })
   })
 })
